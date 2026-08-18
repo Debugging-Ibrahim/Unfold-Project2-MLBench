@@ -26,7 +26,8 @@
 ## 3. Layout & Spacing Rules
 
 - **Use Clean Flutter Layout Constructs**: Use standard `Expanded`, `Flexible`, `Padding`, and `SizedBox` with spacing tokens from `USizes` (`USizes.spaceBtwItems`, `USizes.spaceBtwSections`, `USizes.defaultSpace`).
-- **Avoid Inline Screen Dimension Scaling**: Do not add ad-hoc `MediaQuery` height/width math or ternary breakpoint band checks inline inside widgets. Keep typography and component sizes bold, clean, and consistent with design tokens.
+- **Use `UDeviceUtils` Mandate**: ALWAYS use `UDeviceUtils.getScreenHeight()` and `UDeviceUtils.getScreenWidth(context)` for device dimensions instead of writing manual `MediaQuery.of(context).size` calls inline. Always consult `lib/utils/` before building custom utility logic.
+- **Avoid Inline Screen Dimension Scaling**: Do not add ad-hoc ternary breakpoint band checks or manual scale math inline inside widgets. Keep typography and component sizes bold, clean, and consistent with design tokens.
 
 ---
 

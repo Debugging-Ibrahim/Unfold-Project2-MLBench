@@ -1,0 +1,508 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
+import '../../../utils/constants/colors.dart';
+import '../../../utils/constants/image_strings.dart';
+import '../../../utils/popups/snackbars.dart';
+import '../controllers/profile_controller.dart';
+
+/// ProfileScreen: Glassmorphic Bento Grid & Creator Identity (Tab 4 of 4)
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  static const List<String> userPosts = [
+    UImages.onBoardingCollageFeatured,
+    UImages.onBoardingCollage1,
+    UImages.onBoardingCollage2,
+    UImages.onBoardingCollage3,
+    UImages.onBoardingCollage5,
+    UImages.onBoardingCollage6,
+    UImages.onBoardingCollage7,
+    UImages.onBoardingCollage8,
+    UImages.onBoardingOrbitHub,
+  ];
+
+  static const List<String> savedPosts = [
+    UImages.onBoardingCollage3,
+    UImages.onBoardingCollage6,
+    UImages.onBoardingOrbitAvatar2,
+    UImages.onBoardingCollage2,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = Get.put(ProfileController());
+
+    return Scaffold(
+      backgroundColor: UColors.background, // Big Stone #141D38
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.only(
+            top: 12.0,
+            bottom: 110.0, // Clearance for floating bottom navbar
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── 1. Hero Creator Card (Avatar, Name, Bio, Stats, Actions) ──
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Container(
+                  padding: const EdgeInsets.all(20.0),
+                  decoration: BoxDecoration(
+                    color: UColors.surface, // Blue Slate #222D49
+                    borderRadius: BorderRadius.circular(28.0),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.3),
+                        blurRadius: 18.0,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      // Avatar & Settings Header Row
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Enlarged Profile Photo with Bright Sun Ring (88px)
+                          Container(
+                            width: 88.0,
+                            height: 88.0,
+                            padding: const EdgeInsets.all(3.0),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: UColors.brightSun,
+                                width: 3.0,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: UColors.brightSun.withValues(alpha: 0.3),
+                                  blurRadius: 14.0,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(44.0),
+                              child: Image.asset(
+                                UImages.onBoardingOrbitAvatar1,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                          ),
+
+                          // Top-Right Quick Action Icons (Share, Settings)
+                          Row(
+                            children: [
+                              GestureDetector(
+                                onTap: () {
+                                  USnackbars.showSuccess(
+                                    title: 'Share Profile',
+                                    message: 'Profile link copied to clipboard.',
+                                  );
+                                },
+                                child: Container(
+                                  width: 42.0,
+                                  height: 42.0,
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: UColors.background,
+                                  ),
+                                  child: const Icon(
+                                    Iconsax.share,
+                                    color: UColors.softWhite,
+                                    size: 18.0,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8.0),
+                              GestureDetector(
+                                onTap: () {
+                                  USnackbars.showSuccess(
+                                    title: 'Settings',
+                                    message: 'Settings panel will open.',
+                                  );
+                                },
+                                child: Container(
+                                  width: 42.0,
+                                  height: 42.0,
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: UColors.background,
+                                  ),
+                                  child: const Icon(
+                                    Iconsax.setting_2,
+                                    color: UColors.softWhite,
+                                    size: 18.0,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 14.0),
+
+                      // User Name & Handle
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Mira Davis',
+                              style: TextStyle(
+                                fontFamily: 'Boldonse', // Boldonse display font
+                                fontSize: 26.0,
+                                fontWeight: FontWeight.normal,
+                                color: UColors.softWhite,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 2.0),
+                            const Text(
+                              '@mira_davis',
+                              style: TextStyle(
+                                fontFamily: 'Manrope',
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: UColors.brightSun,
+                              ),
+                            ),
+                            const SizedBox(height: 10.0),
+                            Text(
+                              'Visual Storyteller | Capturing moments in light & motion ✨',
+                              style: TextStyle(
+                                fontFamily: 'Manrope',
+                                fontSize: 13.0,
+                                fontWeight: FontWeight.w400,
+                                color: UColors.coolGray.withValues(alpha: 0.9),
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 18.0),
+
+                      // Stats Row (1.2k Posts, 48.5k Followers, 320 Following)
+                      Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+                        decoration: BoxDecoration(
+                          color: UColors.background.withValues(alpha: 0.6),
+                          borderRadius: BorderRadius.circular(20.0),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            _buildStatColumn('1.2k', 'Posts'),
+                            _buildStatDivider(),
+                            _buildStatColumn('48.5k', 'Followers'),
+                            _buildStatDivider(),
+                            _buildStatColumn('320', 'Following'),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 16.0),
+
+                      // Edit Profile Button
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48.0,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            USnackbars.showSuccess(
+                              title: 'Edit Profile',
+                              message: 'Edit profile editor will open.',
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: UColors.brightSun,
+                            foregroundColor: UColors.background,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(24.0),
+                            ),
+                          ),
+                          child: const Text(
+                            'Edit Profile',
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                              color: UColors.background,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20.0),
+
+              // ── 2. Interest Badges Row ──
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  child: Row(
+                    children: [
+                      _buildInterestBadge('Photography'),
+                      const SizedBox(width: 8.0),
+                      _buildInterestBadge('Art'),
+                      const SizedBox(width: 8.0),
+                      _buildInterestBadge('Travel'),
+                      const SizedBox(width: 8.0),
+                      _buildInterestBadge('Fitness'),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20.0),
+
+              // ── 3. Media Grid Tab Selector (Posts vs Saved) ──
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Obx(
+                  () => Container(
+                    height: 48.0,
+                    padding: const EdgeInsets.all(4.0),
+                    decoration: BoxDecoration(
+                      color: UColors.surface, // Blue Slate #222D49
+                      borderRadius: BorderRadius.circular(24.0),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => controller.changeTab(0),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: controller.selectedTab.value == 0
+                                    ? UColors.brightSun
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(20.0),
+                              ),
+                              child: Center(
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Iconsax.grid_1,
+                                      size: 16.0,
+                                      color: controller.selectedTab.value == 0
+                                          ? UColors.background
+                                          : UColors.coolGray,
+                                    ),
+                                    const SizedBox(width: 6.0),
+                                    Text(
+                                      'Posts',
+                                      style: TextStyle(
+                                        fontFamily: 'Manrope',
+                                        fontSize: 13.5,
+                                        fontWeight: controller.selectedTab.value == 0
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        color: controller.selectedTab.value == 0
+                                            ? UColors.background
+                                            : UColors.softWhite,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => controller.changeTab(1),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: controller.selectedTab.value == 1
+                                    ? UColors.brightSun
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(20.0),
+                              ),
+                              child: Center(
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Iconsax.archive_1,
+                                      size: 16.0,
+                                      color: controller.selectedTab.value == 1
+                                          ? UColors.background
+                                          : UColors.coolGray,
+                                    ),
+                                    const SizedBox(width: 6.0),
+                                    Text(
+                                      'Saved',
+                                      style: TextStyle(
+                                        fontFamily: 'Manrope',
+                                        fontSize: 13.5,
+                                        fontWeight: controller.selectedTab.value == 1
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        color: controller.selectedTab.value == 1
+                                            ? UColors.background
+                                            : UColors.softWhite,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 16.0),
+
+              // ── 4. 3-Column Photo Grid ──
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Obx(() {
+                  final list = controller.selectedTab.value == 0 ? userPosts : savedPosts;
+
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      crossAxisSpacing: 8.0,
+                      mainAxisSpacing: 8.0,
+                      childAspectRatio: 1.0,
+                    ),
+                    itemCount: list.length,
+                    itemBuilder: (context, index) {
+                      final imgPath = list[index];
+
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(14.0),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.asset(
+                              imgPath,
+                              fit: BoxFit.cover,
+                            ),
+                            Positioned(
+                              bottom: 6.0,
+                              right: 6.0,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.65),
+                                  borderRadius: BorderRadius.circular(8.0),
+                                ),
+                                child: const Row(
+                                  children: [
+                                    Icon(
+                                      Iconsax.heart5,
+                                      size: 10.0,
+                                      color: UColors.warmCoral,
+                                    ),
+                                    SizedBox(width: 3.0),
+                                    Text(
+                                      '1.4k',
+                                      style: TextStyle(
+                                        fontFamily: 'Manrope',
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: UColors.softWhite,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                }),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Stat Column Helper
+  Widget _buildStatColumn(String count, String label) {
+    return Column(
+      children: [
+        Text(
+          count,
+          style: const TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 16.0,
+            fontWeight: FontWeight.w800,
+            color: UColors.softWhite,
+          ),
+        ),
+        const SizedBox(height: 2.0),
+        Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 11.5,
+            fontWeight: FontWeight.w500,
+            color: UColors.coolGray,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatDivider() {
+    return Container(
+      width: 1.0,
+      height: 24.0,
+      color: UColors.softWhite.withValues(alpha: 0.15),
+    );
+  }
+
+  /// Interest Pill Badge Helper
+  Widget _buildInterestBadge(String title) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
+      decoration: BoxDecoration(
+        color: UColors.surface, // Blue Slate #222D49
+        borderRadius: BorderRadius.circular(16.0),
+        border: Border.all(
+          color: UColors.brightSun.withValues(alpha: 0.3),
+          width: 1.0,
+        ),
+      ),
+      child: Text(
+        '#$title',
+        style: const TextStyle(
+          fontFamily: 'Manrope',
+          fontSize: 12.0,
+          fontWeight: FontWeight.w600,
+          color: UColors.brightSun,
+        ),
+      ),
+    );
+  }
+}

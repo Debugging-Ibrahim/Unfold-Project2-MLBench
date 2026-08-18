@@ -85,7 +85,8 @@ class SignupProfileScreen extends StatelessWidget {
                           onPressed: () => Get.off(() => const SignInScreen()),
                           style: TextButton.styleFrom(
                             foregroundColor: UColors.background,
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 4),
                           ),
                           child: const Text(
                             'Sign In',
@@ -110,13 +111,15 @@ class SignupProfileScreen extends StatelessWidget {
                         // Left Column: Prominent Headline
                         Expanded(
                           child: Padding(
-                            padding: const EdgeInsets.only(top: 4.0, bottom: 4.0),
+                            padding:
+                                const EdgeInsets.only(top: 4.0, bottom: 4.0),
                             child: RichText(
                               text: const TextSpan(
                                 style: TextStyle(
                                   fontFamily: 'Hogiva',
                                   fontSize: 34.0,
-                                  color: UColors.background, // Big Stone #141D38
+                                  color:
+                                      UColors.background, // Big Stone #141D38
                                   height: 1.30,
                                   letterSpacing: 0.5,
                                 ),
@@ -158,10 +161,12 @@ class SignupProfileScreen extends StatelessWidget {
                                 height: 58.0,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: UColors.background, // Big Stone #141D38
+                                  color:
+                                      UColors.background, // Big Stone #141D38
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.3),
+                                      color:
+                                          Colors.black.withValues(alpha: 0.3),
                                       blurRadius: 10.0,
                                       offset: const Offset(0, 4),
                                     ),
@@ -227,7 +232,7 @@ class SignupProfileScreen extends StatelessWidget {
                     // 3. Username Field
                     AuthTextField(
                       label: 'Username',
-                      hintText: 'you@example.com',
+                      hintText: 'Mira Davis',
                       controller: controller.usernameController,
                       textInputAction: TextInputAction.next,
                     ),
@@ -285,7 +290,8 @@ class SignupProfileScreen extends StatelessWidget {
                               const SizedBox(width: 8.0),
                               Expanded(
                                 flex: 6,
-                                child: _buildGenderChip('Prefer not to say', controller),
+                                child: _buildGenderChip(
+                                    'Prefer not to say', controller),
                               ),
                             ],
                           ),
@@ -313,7 +319,8 @@ class SignupProfileScreen extends StatelessWidget {
                         Obx(
                           () => DobTimelinePicker(
                             selectedDate: controller.dateOfBirth.value,
-                            onDateSelected: (date) => controller.dateOfBirth.value = date,
+                            onDateSelected: (date) =>
+                                controller.dateOfBirth.value = date,
                           ),
                         ),
                       ],
@@ -338,7 +345,8 @@ class SignupProfileScreen extends StatelessWidget {
                         const SizedBox(height: 8.0),
                         Container(
                           height: 90.0,
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 14.0),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20.0, vertical: 14.0),
                           decoration: BoxDecoration(
                             color: UColors.surface, // Blue Slate #222D49
                             borderRadius: BorderRadius.circular(24.0),
@@ -391,7 +399,8 @@ class SignupProfileScreen extends StatelessWidget {
                         const SizedBox(height: 8.0),
                         Container(
                           height: 100.0,
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 14.0),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20.0, vertical: 14.0),
                           decoration: BoxDecoration(
                             color: UColors.surface, // Blue Slate #222D49
                             borderRadius: BorderRadius.circular(24.0),
@@ -408,7 +417,8 @@ class SignupProfileScreen extends StatelessWidget {
                             decoration: InputDecoration(
                               filled: true,
                               fillColor: UColors.surface,
-                              hintText: 'Tell us a bit about your passions and hobbies...',
+                              hintText:
+                                  'Tell us a bit about your passions and hobbies...',
                               hintStyle: TextStyle(
                                 fontFamily: 'Manrope',
                                 fontSize: 13.5,
@@ -470,7 +480,8 @@ class SignupProfileScreen extends StatelessWidget {
                           ],
                         ),
                         child: ElevatedButton(
-                          onPressed: () => Get.to(() => const SignupInterestsScreen()),
+                          onPressed: () =>
+                              Get.to(() => const SignupInterestsScreen()),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: UColors.brightSun,
                             foregroundColor: UColors.background,
@@ -500,9 +511,11 @@ class SignupProfileScreen extends StatelessWidget {
                                 height: 34,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: UColors.background.withValues(alpha: 0.12),
+                                  color: UColors.background
+                                      .withValues(alpha: 0.12),
                                   border: Border.all(
-                                    color: UColors.background.withValues(alpha: 0.3),
+                                    color: UColors.background
+                                        .withValues(alpha: 0.3),
                                     width: 1.2,
                                   ),
                                 ),
@@ -554,7 +567,8 @@ class SignupProfileScreen extends StatelessWidget {
             fontSize: 14.0,
             color: UColors.coolGray.withValues(alpha: 0.5),
           ),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(28.0),
             borderSide: BorderSide.none,
@@ -582,7 +596,9 @@ class SignupProfileScreen extends StatelessWidget {
         height: 46.0,
         padding: const EdgeInsets.symmetric(horizontal: 4.0),
         decoration: BoxDecoration(
-          color: isSelected ? UColors.brightSun : UColors.surface, // Bright Sun vs Blue Slate #222D49
+          color: isSelected
+              ? UColors.brightSun
+              : UColors.surface, // Bright Sun vs Blue Slate #222D49
           borderRadius: BorderRadius.circular(23.0),
         ),
         child: Center(

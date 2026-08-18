@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
+import '../../../utils/device/device_utility.dart';
 
 /// FeedEmptyState: Empty state widget matching reference mockup Image 2.
 /// Features envelope graphic, Boldonse "YOUR FEED IS EMPTY" headline, and Explore Creators CTA button.
@@ -14,8 +15,14 @@ class FeedEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 40.0),
+    final screenHeight = UDeviceUtils.getScreenHeight();
+
+    return Container(
+      constraints: BoxConstraints(
+        minHeight: screenHeight * 0.48, // Vertically centers empty state in available viewport space
+      ),
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -26,7 +33,7 @@ class FeedEmptyState extends StatelessWidget {
               Container(
                 width: 120.0,
                 height: 120.0,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   color: UColors.surface, // Blue Slate #222D49
                 ),
@@ -56,7 +63,7 @@ class FeedEmptyState extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 32.0),
+          const SizedBox(height: 28.0),
 
           // ── Headline: "YOUR FEED IS EMPTY" in Boldonse Font ──
           const Text(
@@ -66,7 +73,7 @@ class FeedEmptyState extends StatelessWidget {
               fontFamily: 'Boldonse', // Boldonse display font per user directive
               fontSize: 32.0,
               fontWeight: FontWeight.normal,
-              height: 1.08,
+              height: 1.5,
               color: UColors.softWhite,
               letterSpacing: 1.0,
             ),
@@ -76,7 +83,7 @@ class FeedEmptyState extends StatelessWidget {
 
           // Subtitle Supporting Text
           const Text(
-            'Follow someone to unfold your feed\n— discover creators in Explore.',
+            'Follow someone to unfold your feed.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: 'Manrope',

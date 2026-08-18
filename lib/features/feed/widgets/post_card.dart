@@ -168,7 +168,7 @@ class PostCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
                       decoration: BoxDecoration(
                         color: isLiked
-                            ? const Color(0xFFC87578).withValues(alpha: 0.18)
+                            ? UColors.warmCoral.withValues(alpha: 0.18)
                             : UColors.background.withValues(alpha: 0.5),
                         borderRadius: BorderRadius.circular(20.0),
                       ),
@@ -177,7 +177,7 @@ class PostCard extends StatelessWidget {
                           Icon(
                             isLiked ? Iconsax.heart5 : Iconsax.heart,
                             size: 22.0,
-                            color: isLiked ? const Color(0xFFC87578) : UColors.softWhite,
+                            color: isLiked ? UColors.warmCoral : UColors.softWhite,
                           ),
                           const SizedBox(width: 6.0),
                           Text(
@@ -186,7 +186,7 @@ class PostCard extends StatelessWidget {
                               fontFamily: 'Manrope',
                               fontSize: 13.0,
                               fontWeight: FontWeight.w600,
-                              color: isLiked ? const Color(0xFFC87578) : UColors.softWhite,
+                              color: isLiked ? UColors.warmCoral : UColors.softWhite,
                             ),
                           ),
                         ],

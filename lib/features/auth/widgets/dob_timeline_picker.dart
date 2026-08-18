@@ -1,5 +1,6 @@
 import 'package:easy_date_timeline/easy_date_timeline.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
 import '../../../utils/constants/colors.dart';
@@ -20,8 +21,18 @@ class DobTimelinePicker extends StatelessWidget {
   void _openMonthPicker(BuildContext context, DateTime currentDate) {
     final currentMonth = currentDate.month;
     final months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December'
     ];
 
     showModalBottomSheet(
@@ -61,8 +72,9 @@ class DobTimelinePicker extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close, color: UColors.coolGray, size: 20),
+                    onPressed: () => Get.back(),
+                    icon: const Icon(Icons.close,
+                        color: UColors.coolGray, size: 20),
                   ),
                 ],
               ),
@@ -85,7 +97,7 @@ class DobTimelinePicker extends StatelessWidget {
 
                     return GestureDetector(
                       onTap: () {
-                        Navigator.pop(context);
+                        Get.back();
                         final newDate = DateTime(
                           currentDate.year,
                           monthNumber,
@@ -95,7 +107,9 @@ class DobTimelinePicker extends StatelessWidget {
                       },
                       child: Container(
                         decoration: BoxDecoration(
-                          color: isSelected ? UColors.brightSun : UColors.surface, // Bright Sun vs Blue Slate
+                          color: isSelected
+                              ? UColors.brightSun
+                              : UColors.surface, // Bright Sun vs Blue Slate
                           borderRadius: BorderRadius.circular(16.0),
                         ),
                         child: Center(
@@ -104,8 +118,12 @@ class DobTimelinePicker extends StatelessWidget {
                             style: TextStyle(
                               fontFamily: 'Manrope',
                               fontSize: 14.0,
-                              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                              color: isSelected ? UColors.background : UColors.softWhite,
+                              fontWeight: isSelected
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                              color: isSelected
+                                  ? UColors.background
+                                  : UColors.softWhite,
                             ),
                           ),
                         ),
@@ -163,8 +181,9 @@ class DobTimelinePicker extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close, color: UColors.coolGray, size: 20),
+                    onPressed: () => Get.back(),
+                    icon: const Icon(Icons.close,
+                        color: UColors.coolGray, size: 20),
                   ),
                 ],
               ),
@@ -187,7 +206,7 @@ class DobTimelinePicker extends StatelessWidget {
 
                     return GestureDetector(
                       onTap: () {
-                        Navigator.pop(context);
+                        Get.back();
                         final newDate = DateTime(
                           year,
                           currentDate.month,
@@ -197,7 +216,9 @@ class DobTimelinePicker extends StatelessWidget {
                       },
                       child: Container(
                         decoration: BoxDecoration(
-                          color: isSelected ? UColors.brightSun : UColors.surface, // Bright Sun vs Blue Slate
+                          color: isSelected
+                              ? UColors.brightSun
+                              : UColors.surface, // Bright Sun vs Blue Slate
                           borderRadius: BorderRadius.circular(16.0),
                         ),
                         child: Center(
@@ -206,8 +227,12 @@ class DobTimelinePicker extends StatelessWidget {
                             style: TextStyle(
                               fontFamily: 'Manrope',
                               fontSize: 14.0,
-                              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                              color: isSelected ? UColors.background : UColors.softWhite,
+                              fontWeight: isSelected
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                              color: isSelected
+                                  ? UColors.background
+                                  : UColors.softWhite,
                             ),
                           ),
                         ),
@@ -244,7 +269,8 @@ class DobTimelinePicker extends StatelessWidget {
               GestureDetector(
                 onTap: () => _openMonthPicker(context, currentDate),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 7.0),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 12.0, vertical: 7.0),
                   decoration: BoxDecoration(
                     color: UColors.background, // Big Stone #141D38
                     borderRadius: BorderRadius.circular(18.0),
@@ -279,7 +305,8 @@ class DobTimelinePicker extends StatelessWidget {
               GestureDetector(
                 onTap: () => _openYearPicker(context, currentDate),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 7.0),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 12.0, vertical: 7.0),
                   decoration: BoxDecoration(
                     color: UColors.brightSun, // Bright Sun #FCDB32
                     borderRadius: BorderRadius.circular(18.0),
@@ -328,7 +355,8 @@ class DobTimelinePicker extends StatelessWidget {
             initialDate: currentDate,
             onDateChange: onDateSelected,
             headerProps: const EasyHeaderProps(
-              showHeader: false, // Custom header above provides Month & Year selection
+              showHeader:
+                  false, // Custom header above provides Month & Year selection
             ),
             dayProps: EasyDayProps(
               height: 72.0,

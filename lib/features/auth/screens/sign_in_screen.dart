@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
+import '../../../utils/device/device_utility.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/wave_panel_background.dart';
@@ -15,7 +16,7 @@ class SignInScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(AuthController());
-    final screenHeight = MediaQuery.of(context).size.height;
+    final screenHeight = UDeviceUtils.getScreenHeight();
 
     return Scaffold(
       backgroundColor: UColors.background, // Big Stone #141D38

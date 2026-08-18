@@ -15,7 +15,7 @@ class UNavItemData {
 }
 
 /// Floating, Glassmorphic Bottom Navigation Bar matching reference design:
-/// Balanced ~290px centered floating pill, 4 pure-icon tabs (no text expansion),
+/// Balanced ~300px centered floating pill, 4 pure-icon tabs (no text expansion),
 /// and Bright Sun active icon pod.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
@@ -42,7 +42,7 @@ class AppBottomNav extends StatelessWidget {
     ),
     UNavItemData(
       icon: Iconsax.user,
-      activeIcon: Iconsax.user_tag5,
+      activeIcon: Iconsax.user_square,
     ),
   ];
 

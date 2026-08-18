@@ -23,8 +23,6 @@ class FeedScreen extends StatelessWidget {
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.only(
-            left: 20.0,
-            right: 20.0,
             top: 12.0,
             bottom: 110.0, // Clearance for floating bottom navbar
           ),
@@ -32,43 +30,52 @@ class FeedScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // 1. Header (Greeting, Boldonse "YOUR SOCIAL SPACE", Notification & Message icons)
-              const FeedHeader(),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.0),
+                child: FeedHeader(),
+              ),
 
               const SizedBox(height: 24.0),
 
-              // 2. Following & "+ New Post" Row + Horizontal Story Avatars
+              // 2. Full-Bleed Story Avatar Row (Scrolls 100% full screen width edge-to-edge)
               const StoryAvatarRow(),
 
               const SizedBox(height: 16.0),
 
               // Subtle Divider
-              Divider(
-                color: UColors.surface.withValues(alpha: 0.6),
-                thickness: 1.0,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Divider(
+                  color: UColors.surface.withValues(alpha: 0.6),
+                  thickness: 1.0,
+                ),
               ),
 
               const SizedBox(height: 16.0),
 
               // Demo State Switcher Toggle Pill (Allows testing Post vs Empty State)
-              Center(
-                child: GestureDetector(
-                  onTap: controller.toggleHasFollows,
-                  child: Obx(
-                    () => Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 5.0),
-                      decoration: BoxDecoration(
-                        color: UColors.surface.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(14.0),
-                      ),
-                      child: Text(
-                        controller.hasFollows.value
-                            ? '⚡ Tap to view Empty State Demo'
-                            : '⚡ Tap to view Feed Post Demo',
-                        style: const TextStyle(
-                          fontFamily: 'Manrope',
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: UColors.brightSun,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Center(
+                  child: GestureDetector(
+                    onTap: controller.toggleHasFollows,
+                    child: Obx(
+                      () => Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 5.0),
+                        decoration: BoxDecoration(
+                          color: UColors.surface.withValues(alpha: 0.6),
+                          borderRadius: BorderRadius.circular(14.0),
+                        ),
+                        child: Text(
+                          controller.hasFollows.value
+                              ? '⚡ Tap to view Empty State Demo'
+                              : '⚡ Tap to view Feed Post Demo',
+                          style: const TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: UColors.brightSun,
+                          ),
                         ),
                       ),
                     ),
@@ -79,15 +86,18 @@ class FeedScreen extends StatelessWidget {
               const SizedBox(height: 16.0),
 
               // 3. Dynamic Body (Post Card when hasFollows == true vs Empty State when false)
-              Obx(() {
-                if (!controller.hasFollows.value) {
-                  return FeedEmptyState(
-                    onExplorePressed: () => navController.changeIndex(1),
-                  );
-                }
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Obx(() {
+                  if (!controller.hasFollows.value) {
+                    return FeedEmptyState(
+                      onExplorePressed: () => navController.changeIndex(1),
+                    );
+                  }
 
-                return const PostCard();
-              }),
+                  return const PostCard();
+                }),
+              ),
             ],
           ),
         ),

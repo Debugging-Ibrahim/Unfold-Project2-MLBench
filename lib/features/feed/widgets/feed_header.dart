@@ -119,7 +119,7 @@ class FeedHeader extends StatelessWidget {
             fontFamily: 'Boldonse', // Boldonse display font per user directive
             fontSize: 34.0,
             fontWeight: FontWeight.normal,
-            height: 1.05,
+            height: 1.5,
             color: UColors.softWhite,
             letterSpacing: 0.8,
           ),
