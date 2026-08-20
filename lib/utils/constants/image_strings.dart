@@ -59,6 +59,15 @@ class UImages {
   static const String verifyEmailImage2 =
       'assets/images/verifyEmail_Images/success_animation.json';
 
+  // Feed Images
+  static const String feedAdrian = 'assets/images/Feed/pexels-adrian-smarrelli-1988695449-36583405.jpg';
+  static const String feedAloha = 'assets/images/Feed/pexels-alohaphotostudio-18992331.jpg';
+  static const String feedArtem = 'assets/images/Feed/pexels-artem-stoliar-1550128219-34661561.jpg';
+  static const String feedBlazearth = 'assets/images/Feed/pexels-blazearth-33167021.jpg';
+  static const String feedEthangorosti = 'assets/images/Feed/pexels-ethangorosti-38764513.jpg';
+  static const String feedLonny = 'assets/images/Feed/pexels-lonnyphotography-33197085.jpg';
+  static const String feedReborn = 'assets/images/Feed/pexels-rebornfilmes-38048277.jpg';
+
   // General Animations
   static const String emailSent = 'assets/images/Animations/email_sent.json';
 }

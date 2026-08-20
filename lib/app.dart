@@ -9,6 +9,10 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Expand Flutter image cache capacity so images remain cached across tabs
+    PaintingBinding.instance.imageCache.maximumSizeBytes = 100 * 1024 * 1024; // 100 MB cache
+    PaintingBinding.instance.imageCache.maximumSize = 1000;
+
     return GetMaterialApp(
       title: 'UnFold',
       debugShowCheckedModeBanner: false,

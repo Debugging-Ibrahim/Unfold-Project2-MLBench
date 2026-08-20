@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/interests.dart';
 
-/// InterestTile: Selectable interest chip widget for Signup Step 2.
-class InterestTile extends StatelessWidget {
-  const InterestTile({
+/// UInterestTile: Selectable interest chip widget for Signup Step 2.
+class UInterestTile extends StatelessWidget {
+  const UInterestTile({
     super.key,
     required this.item,
     required this.isSelected,
@@ -70,3 +70,5 @@ class InterestTile extends StatelessWidget {
     );
   }
 }
+
+typedef InterestTile = UInterestTile;

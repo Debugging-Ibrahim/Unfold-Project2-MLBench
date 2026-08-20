@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
+import '../../../utils/constants/text_strings.dart';
 import '../controllers/explore_controller.dart';
 
 class UExploreItem {
@@ -41,81 +42,132 @@ class ExploreScreen extends StatelessWidget {
       creatorName: 'Aria Kaur',
       creatorHandle: '@aria.kaur',
       avatarPath: UImages.onBoardingOrbitAvatar1,
-      imagePath: UImages.onBoardingCollageFeatured,
+      imagePath: UImages.feedAdrian,
       category: 'Photography',
       likes: '14.2k',
       height: 250.0,
     ),
     UExploreItem(
       id: '2',
-      title: 'Neon Nights & Cyber City',
-      creatorName: 'Helen Chen',
-      creatorHandle: '@helen_c',
-      avatarPath: UImages.onBoardingOrbitAvatar2,
-      imagePath: UImages.onBoardingCollage1,
-      category: 'Art',
-      likes: '8.9k',
-      height: 180.0,
-    ),
-    UExploreItem(
-      id: '3',
-      title: 'Minimalist Architecture',
+      title: 'Tropical Ocean Escape',
       creatorName: 'Doquyen Pham',
       creatorHandle: '@doquyen_p',
       avatarPath: UImages.onBoardingOrbitAvatar3,
-      imagePath: UImages.onBoardingCollage2,
+      imagePath: UImages.feedAloha,
+      category: 'Travel',
+      likes: '28.9k',
+      height: 190.0,
+    ),
+    UExploreItem(
+      id: '3',
+      title: 'Timeless Classical Architecture',
+      creatorName: 'Sarah Jenkins',
+      creatorHandle: '@sarah_j',
+      avatarPath: UImages.onBoardingOrbitAvatar4,
+      imagePath: UImages.feedArtem,
       category: 'Design',
       likes: '22.1k',
       height: 290.0,
     ),
     UExploreItem(
       id: '4',
-      title: 'Coastal Escapes',
-      creatorName: 'Sarah Jenkins',
-      creatorHandle: '@sarah_j',
-      avatarPath: UImages.onBoardingOrbitAvatar4,
-      imagePath: UImages.onBoardingCollage3,
-      category: 'Travel',
-      likes: '19.5k',
+      title: 'High Contrast Film Frames',
+      creatorName: 'Mira Davis',
+      creatorHandle: '@mira_davis',
+      avatarPath: UImages.onBoardingOrbitHub,
+      imagePath: UImages.feedBlazearth,
+      category: 'Art',
+      likes: '35.5k',
       height: 210.0,
     ),
     UExploreItem(
       id: '5',
-      title: 'Abstract Light Trails',
-      creatorName: 'Marcus Vance',
-      creatorHandle: '@marcus_v',
-      avatarPath: UImages.onBoardingOrbitHub,
-      imagePath: UImages.onBoardingCollage5,
-      category: 'Photography',
-      likes: '11.4k',
+      title: 'Majestic Cloud Line & Peaks',
+      creatorName: 'Leo Vance',
+      creatorHandle: '@leo_vance',
+      avatarPath: UImages.onBoardingOrbitAvatar1,
+      imagePath: UImages.feedEthangorosti,
+      category: 'Nature',
+      likes: '19.4k',
       height: 260.0,
     ),
     UExploreItem(
       id: '6',
-      title: 'Urban Portraiture',
-      creatorName: 'Mira Davis',
-      creatorHandle: '@mira_davis',
-      avatarPath: UImages.onBoardingOrbitAvatar1,
-      imagePath: UImages.onBoardingCollage6,
+      title: 'Aesthetic Rain & Cyber Neon',
+      creatorName: 'Elena Rostova',
+      creatorHandle: '@elena_r',
+      avatarPath: UImages.onBoardingOrbitAvatar2,
+      imagePath: UImages.feedLonny,
       category: 'Fashion',
-      likes: '34.8k',
-      height: 190.0,
+      likes: '44.8k',
+      height: 220.0,
+    ),
+    UExploreItem(
+      id: '7',
+      title: 'Cinematic Storytelling',
+      creatorName: 'Kaelen Vox',
+      creatorHandle: '@kaelen_v',
+      avatarPath: UImages.onBoardingOrbitAvatar3,
+      imagePath: UImages.feedReborn,
+      category: 'Tech',
+      likes: '18.3k',
+      height: 240.0,
+    ),
+    UExploreItem(
+      id: '8',
+      title: 'Urban Portraiture & Shadows',
+      creatorName: 'Helen Miller',
+      creatorHandle: '@helen_m',
+      avatarPath: UImages.onBoardingOrbitAvatar2,
+      imagePath: UImages.onBoardingCollageFeatured,
+      category: 'Photography',
+      likes: '31.2k',
+      height: 270.0,
+    ),
+    UExploreItem(
+      id: '9',
+      title: 'Golden Architecture Lines',
+      creatorName: 'Zoe Chen',
+      creatorHandle: '@zoe_chen',
+      avatarPath: UImages.onBoardingOrbitAvatar4,
+      imagePath: UImages.onBoardingCollage1,
+      category: 'Design',
+      likes: '12.7k',
+      height: 200.0,
+    ),
+    UExploreItem(
+      id: '10',
+      title: 'Abstract Motion Studies',
+      creatorName: 'Marcus Vance',
+      creatorHandle: '@marcus_v',
+      avatarPath: UImages.onBoardingOrbitHub,
+      imagePath: UImages.onBoardingCollage5,
+      category: 'Art',
+      likes: '15.6k',
+      height: 230.0,
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(ExploreController());
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       backgroundColor: UColors.background, // Big Stone #141D38
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.only(
-            top: 12.0,
-            bottom: 110.0, // Clearance for floating bottom navbar
-          ),
+        child: RefreshIndicator(
+          onRefresh: () async {
+            await Future.delayed(const Duration(milliseconds: 800));
+          },
+          color: UColors.brightSun,
+          backgroundColor: UColors.surface,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+            padding: const EdgeInsets.only(
+              top: 12.0,
+              bottom: 110.0, // Clearance for floating bottom navbar
+            ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -125,13 +177,13 @@ class ExploreScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'DISCOVER\nCREATORS',
-                      style: TextStyle(
-                        fontFamily: 'Boldonse', // Boldonse display font
+                    Text(
+                      UTexts.discoverCreators,
+                      style: textTheme.displayMedium ?? const TextStyle(
+                        fontFamily: 'Boldonse',
                         fontSize: 34.0,
                         fontWeight: FontWeight.normal,
-                        height: 1.5,
+                        height: 1.15,
                         color: UColors.softWhite,
                         letterSpacing: 0.8,
                       ),
@@ -153,7 +205,7 @@ class ExploreScreen extends StatelessWidget {
                           color: UColors.softWhite,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Search tags, creators, topics...',
+                          hintText: UTexts.searchPlaceholder,
                           hintStyle: TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: 13.5,
@@ -275,7 +327,8 @@ class ExploreScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 
   /// Staggered Explore Card widget

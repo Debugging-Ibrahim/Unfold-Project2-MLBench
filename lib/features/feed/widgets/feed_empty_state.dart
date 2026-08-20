@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
+import '../../../utils/constants/text_strings.dart';
 import '../../../utils/device/device_utility.dart';
 
-/// FeedEmptyState: Empty state widget matching reference mockup Image 2.
+/// UFeedEmptyState: Empty state widget matching reference mockup Image 2.
 /// Features envelope graphic, Boldonse "YOUR FEED IS EMPTY" headline, and Explore Creators CTA button.
-class FeedEmptyState extends StatelessWidget {
-  const FeedEmptyState({
+class UFeedEmptyState extends StatelessWidget {
+  const UFeedEmptyState({
     super.key,
     required this.onExplorePressed,
   });
@@ -16,6 +17,7 @@ class FeedEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenHeight = UDeviceUtils.getScreenHeight();
+    final textTheme = Theme.of(context).textTheme;
 
     return Container(
       constraints: BoxConstraints(
@@ -66,11 +68,11 @@ class FeedEmptyState extends StatelessWidget {
           const SizedBox(height: 28.0),
 
           // ── Headline: "YOUR FEED IS EMPTY" in Boldonse Font ──
-          const Text(
-            'YOUR FEED\nIS EMPTY',
+          Text(
+            UTexts.yourFeedIsEmpty,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: 'Boldonse', // Boldonse display font per user directive
+            style: textTheme.headlineLarge ?? const TextStyle(
+              fontFamily: 'Boldonse',
               fontSize: 32.0,
               fontWeight: FontWeight.normal,
               height: 1.5,
@@ -82,10 +84,10 @@ class FeedEmptyState extends StatelessWidget {
           const SizedBox(height: 14.0),
 
           // Subtitle Supporting Text
-          const Text(
-            'Follow someone to unfold your feed.',
+          Text(
+            UTexts.followSomeoneToUnfold,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: textTheme.bodyMedium ?? const TextStyle(
               fontFamily: 'Manrope',
               fontSize: 13.5,
               fontWeight: FontWeight.w400,
@@ -132,7 +134,7 @@ class FeedEmptyState extends StatelessWidget {
                     ),
                     SizedBox(width: 8.0),
                     Text(
-                      'Explore Creators',
+                      UTexts.exploreCreators,
                       style: TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: 15.0,
@@ -150,3 +152,5 @@ class FeedEmptyState extends StatelessWidget {
     );
   }
 }
+
+typedef FeedEmptyState = UFeedEmptyState;

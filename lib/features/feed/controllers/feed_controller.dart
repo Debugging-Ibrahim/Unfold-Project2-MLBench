@@ -1,33 +1,86 @@
 import 'package:get/get.dart';
+import '../../../utils/local_storage/storage_utillity.dart';
+import '../screens/feed_screen.dart';
+import '../widgets/post_card.dart';
 
-/// FeedController: GetX controller managing UI state for the Feed/Home screen.
-/// Frontend preview mode: Uses local reactive state for demoing like, save, and empty state.
+/// FeedController: GetX controller managing UI state & local post storage for the Feed screen.
 class FeedController extends GetxController {
   static FeedController get instance => Get.find();
 
   // Reactive Feed State
   final RxBool isLoading = false.obs;
-  final RxBool hasFollows = true.obs; // Toggle to false to preview empty state
+  final RxBool hasFollows = true.obs;
 
-  // Dummy Post Interactive State
-  final RxBool isLiked = false.obs;
-  final RxInt likeCount = 72400.obs;
-  final RxBool isSaved = false.obs;
+  // Reactive List of Posts
+  final RxList<UPostData> postsList = <UPostData>[].obs;
 
-  void toggleLike() {
-    isLiked.value = !isLiked.value;
-    if (isLiked.value) {
-      likeCount.value++;
-    } else {
-      likeCount.value--;
+  @override
+  void onInit() {
+    super.onInit();
+    loadPosts();
+  }
+
+  /// Load posts: merges local stored custom posts with default seeded posts
+  void loadPosts() {
+    final List<dynamic>? rawCustomPosts =
+        ULocalStorage.instance().readData<List<dynamic>>('user_custom_posts');
+
+    List<UPostData> customPosts = [];
+    if (rawCustomPosts != null) {
+      customPosts = rawCustomPosts.map((jsonMap) {
+        final Map<String, dynamic> map =
+            Map<String, dynamic>.from(jsonMap as Map);
+        return UPostData(
+          id: map['id'] ?? '',
+          userName: map['userName'] ?? '',
+          userHandle: map['userHandle'] ?? '',
+          userAvatar: map['userAvatar'] ?? '',
+          timeAgo: map['timeAgo'] ?? '',
+          postImage: map['postImage'] ?? '',
+          caption: map['caption'] ?? '',
+          likesCount: map['likesCount'] ?? '0',
+          commentsCount: map['commentsCount'] ?? '0',
+          initialIsLiked: map['initialIsLiked'] ?? false,
+          initialIsSaved: map['initialIsSaved'] ?? false,
+        );
+      }).toList();
     }
+
+    postsList.assignAll([...customPosts, ...FeedScreen.seededPosts]);
   }
 
-  void toggleSave() {
-    isSaved.value = !isSaved.value;
+  /// Prepend a newly published custom post and persist to ULocalStorage
+  void addCustomPost(UPostData newPost) {
+    postsList.insert(0, newPost);
+    _saveCustomPostsToStorage();
   }
 
-  void toggleHasFollows() {
-    hasFollows.value = !hasFollows.value;
+  void _saveCustomPostsToStorage() {
+    final userPosts = postsList
+        .where((p) => p.id.startsWith('post_'))
+        .map((p) => {
+              'id': p.id,
+              'userName': p.userName,
+              'userHandle': p.userHandle,
+              'userAvatar': p.userAvatar,
+              'timeAgo': p.timeAgo,
+              'postImage': p.postImage,
+              'caption': p.caption,
+              'likesCount': p.likesCount,
+              'commentsCount': p.commentsCount,
+              'initialIsLiked': p.initialIsLiked,
+              'initialIsSaved': p.initialIsSaved,
+            })
+        .toList();
+
+    ULocalStorage.instance().writeData('user_custom_posts', userPosts);
+  }
+
+  /// Refresh Feed stream handler
+  Future<void> refreshFeed() async {
+    isLoading.value = true;
+    await Future.delayed(const Duration(milliseconds: 900));
+    loadPosts();
+    isLoading.value = false;
   }
 }

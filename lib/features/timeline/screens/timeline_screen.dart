@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
+import '../../../utils/constants/text_strings.dart';
 import '../controllers/timeline_controller.dart';
 
 class UTimelineEvent {
@@ -40,7 +41,7 @@ class TimelineScreen extends StatelessWidget {
       timeStr: '10:45 AM',
       title: 'Golden Hour Reflections',
       caption: 'Captured the orange dusk light fading over the horizon...',
-      imagePath: UImages.onBoardingCollageFeatured,
+      imagePath: UImages.feedAdrian,
       tag: '#PHOTOGRAPHY',
       likes: '14.2k',
       comments: '1.2k',
@@ -49,12 +50,12 @@ class TimelineScreen extends StatelessWidget {
       id: '2',
       dateHeader: 'YESTERDAY',
       timeStr: '04:20 PM',
-      title: 'Studio Portrait Experiment',
-      caption: 'Testing dramatic shadow contrasts with warm neon lighting.',
-      imagePath: UImages.onBoardingCollage1,
+      title: 'Tropical Ocean Sunset',
+      caption: 'Testing dramatic shadow contrasts with warm sea breezes.',
+      imagePath: UImages.feedAloha,
       tag: '#PORTRAIT',
-      likes: '8.9k',
-      comments: '450',
+      likes: '28.9k',
+      comments: '2.45k',
     ),
     UTimelineEvent(
       id: '3',
@@ -62,37 +63,44 @@ class TimelineScreen extends StatelessWidget {
       timeStr: '09:15 AM',
       title: 'Coastal Morning Walk',
       caption: 'Soft ocean mist and morning waves unfolding serenity.',
-      imagePath: UImages.onBoardingCollage3,
+      imagePath: UImages.feedArtem,
       tag: '#TRAVEL',
       likes: '19.5k',
       comments: '2.1k',
     ),
     UTimelineEvent(
       id: '4',
-      dateHeader: 'JULY 2026',
-      timeStr: '07:30 PM',
-      title: 'Urban Architecture Perspective',
-      caption: 'Modern geometry meets moody sky gradients.',
-      imagePath: UImages.onBoardingCollage2,
-      tag: '#DESIGN',
-      likes: '22.1k',
-      comments: '1.8k',
+      dateHeader: 'LAST WEEK',
+      timeStr: '06:30 PM',
+      title: 'High Contrast Film Frames',
+      caption: 'Expressing motion and raw monochrome aesthetic.',
+      imagePath: UImages.feedBlazearth,
+      tag: '#ART',
+      likes: '35.5k',
+      comments: '3.8k',
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(TimelineController());
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       backgroundColor: UColors.background, // Big Stone #141D38
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.only(
-            top: 12.0,
-            bottom: 110.0, // Clearance for floating bottom navbar
-          ),
+        child: RefreshIndicator(
+          onRefresh: () async {
+            await Future.delayed(const Duration(milliseconds: 800));
+          },
+          color: UColors.brightSun,
+          backgroundColor: UColors.surface,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+            padding: const EdgeInsets.only(
+              top: 12.0,
+              bottom: 110.0, // Clearance for floating bottom navbar
+            ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -102,10 +110,10 @@ class TimelineScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'MY TIMELINE',
-                      style: TextStyle(
-                        fontFamily: 'Boldonse', // Boldonse display font
+                    Text(
+                      UTexts.myTimeline,
+                      style: textTheme.displayMedium ?? const TextStyle(
+                        fontFamily: 'Boldonse',
                         fontSize: 34.0,
                         fontWeight: FontWeight.normal,
                         color: UColors.softWhite,
@@ -113,9 +121,9 @@ class TimelineScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6.0),
-                    const Text(
-                      'Your personal journey & saved memories',
-                      style: TextStyle(
+                    Text(
+                      UTexts.yourPersonalJourney,
+                      style: textTheme.bodyMedium ?? const TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: 13.5,
                         fontWeight: FontWeight.w400,
@@ -128,11 +136,11 @@ class TimelineScreen extends StatelessWidget {
                     // ── 2. Stat Summary Cards (42 Posts, 12 Saved, 3 Drafts) ──
                     Row(
                       children: [
-                        _buildStatCard('42', 'Posts', UColors.brightSun),
+                        _buildStatCard('42', UTexts.postsLabel, UColors.brightSun),
                         const SizedBox(width: 10.0),
-                        _buildStatCard('12', 'Saved', UColors.dustyBlue),
+                        _buildStatCard('12', UTexts.savedLabel, UColors.warmCoral),
                         const SizedBox(width: 10.0),
-                        _buildStatCard('3', 'Drafts', UColors.mutedLavender),
+                        _buildStatCard('3', UTexts.draftsLabel, UColors.sage),
                       ],
                     ),
                   ],
@@ -192,7 +200,8 @@ class TimelineScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 
   /// Stat Mini Card Helper

@@ -4,16 +4,18 @@ import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
 import '../../../utils/constants/interests.dart';
+import '../../../utils/constants/text_strings.dart';
 import '../controllers/signup_controller.dart';
 import '../widgets/interest_tile.dart';
 
-/// SignupInterestsScreen: Signup Step 2 of 2 (Interests Selection) matching reference mockup.
-class SignupInterestsScreen extends StatelessWidget {
-  const SignupInterestsScreen({super.key});
+/// USignupInterestsScreen: Signup Step 2 of 2 (Interests Selection) matching reference mockup.
+class USignupInterestsScreen extends StatelessWidget {
+  const USignupInterestsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final controller = SignupController.instance;
+    final textTheme = Theme.of(context).textTheme;
 
     // Group the 20 interest items into alternating rows of 2 items and 3 items matching reference mockup
     final List<List<UInterestItem>> interestRows = [
@@ -72,17 +74,17 @@ class SignupInterestsScreen extends StatelessWidget {
                     children: [
                       GestureDetector(
                         onTap: () => Get.back(),
-                        child: const Row(
+                        child: Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.arrow_back_ios_new_rounded,
                               size: 13.0,
                               color: UColors.coolGray,
                             ),
-                            SizedBox(width: 4.0),
+                            const SizedBox(width: 4.0),
                             Text(
                               'Profile Details',
-                              style: TextStyle(
+                              style: textTheme.bodySmall?.copyWith(color: UColors.coolGray) ?? const TextStyle(
                                 fontFamily: 'Manrope',
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w500,
@@ -105,7 +107,7 @@ class SignupInterestsScreen extends StatelessWidget {
                           ),
                           child: Text(
                             '${controller.selectedInterests.length} of 5 selected',
-                            style: const TextStyle(
+                            style: textTheme.labelMedium?.copyWith(color: UColors.softWhite) ?? const TextStyle(
                               fontFamily: 'Manrope',
                               fontSize: 12.0,
                               fontWeight: FontWeight.w600,
@@ -122,9 +124,14 @@ class SignupInterestsScreen extends StatelessWidget {
               const SizedBox(height: 24.0),
 
               // ── Headline & Subtitle ──
-              const Text(
-                'PICK YOUR\nINTERESTS',
-                style: TextStyle(
+              Text(
+                UTexts.pickYourInterests,
+                style: textTheme.headlineLarge?.copyWith(
+                  fontFamily: 'Hogiva',
+                  fontSize: 32.0,
+                  height: 1.05,
+                  letterSpacing: 1.5,
+                ) ?? const TextStyle(
                   fontFamily: 'Hogiva', // Hogiva display font
                   fontSize: 32.0,
                   fontWeight: FontWeight.normal,
@@ -136,9 +143,9 @@ class SignupInterestsScreen extends StatelessWidget {
 
               const SizedBox(height: 8.0),
 
-              const Text(
-                'Choose exactly 5 to personalize your feed.',
-                style: TextStyle(
+              Text(
+                UTexts.selectFiveInterests,
+                style: textTheme.bodyMedium?.copyWith(color: UColors.coolGray) ?? const TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
@@ -167,7 +174,7 @@ class SignupInterestsScreen extends StatelessWidget {
                               return Expanded(
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                  child: InterestTile(
+                                  child: UInterestTile(
                                     item: item,
                                     isSelected: isSelected,
                                     isDisabled: isDisabled,
@@ -256,9 +263,13 @@ class SignupInterestsScreen extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 const Spacer(),
-                                const Text(
-                                  'Unfold',
-                                  style: TextStyle(
+                                Text(
+                                  UTexts.appName,
+                                  style: textTheme.titleMedium?.copyWith(
+                                    color: UColors.background,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.3,
+                                  ) ?? const TextStyle(
                                     fontFamily: 'Manrope',
                                     fontSize: 16.0,
                                     fontWeight: FontWeight.w700,
@@ -299,3 +310,5 @@ class SignupInterestsScreen extends StatelessWidget {
     );
   }
 }
+
+typedef SignupInterestsScreen = USignupInterestsScreen;

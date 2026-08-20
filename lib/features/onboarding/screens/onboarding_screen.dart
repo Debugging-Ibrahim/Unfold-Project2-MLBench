@@ -2,17 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
+import '../../../utils/constants/text_strings.dart';
 import '../controllers/onboarding_controller.dart';
 import '../widgets/onboarding_progress_dots.dart';
 import 'onboarding_slide_one.dart';
 import 'onboarding_slide_two.dart';
 
-class OnboardingScreen extends StatelessWidget {
-  const OnboardingScreen({super.key});
+class UOnboardingScreen extends StatelessWidget {
+  const UOnboardingScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(OnboardingController());
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       backgroundColor: UColors.background, // Big Stone #141D38
@@ -24,8 +26,8 @@ class OnboardingScreen extends StatelessWidget {
               controller: controller.pageController,
               onPageChanged: controller.updatePageIndicator,
               children: const [
-                OnboardingSlideOne(),
-                OnboardingSlideTwo(),
+                UOnboardingSlideOne(),
+                UOnboardingSlideTwo(),
               ],
             ),
 
@@ -39,9 +41,9 @@ class OnboardingScreen extends StatelessWidget {
                   foregroundColor: UColors.slateGray,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 ),
-                child: const Text(
-                  'Skip',
-                  style: TextStyle(
+                child: Text(
+                  UTexts.skip,
+                  style: textTheme.bodySmall?.copyWith(color: UColors.slateGray) ?? const TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -61,7 +63,7 @@ class OnboardingScreen extends StatelessWidget {
                 children: [
                   // Page Progress Indicator (3 Dots)
                   Obx(
-                    () => OnboardingProgressDots(
+                    () => UOnboardingProgressDots(
                       currentPage: controller.currentPage.value,
                     ),
                   ),
@@ -70,7 +72,7 @@ class OnboardingScreen extends StatelessWidget {
 
                   // Dynamic Pill CTA Button ("Connect Now" / "Get Started")
                   Obx(() {
-                    final buttonText = controller.currentPage.value == 0 ? 'Connect Now' : 'Get Started';
+                    final buttonText = controller.currentPage.value == 0 ? UTexts.connectNow : UTexts.getStarted;
 
                     return SizedBox(
                       width: double.infinity,
@@ -104,7 +106,11 @@ class OnboardingScreen extends StatelessWidget {
                               const Spacer(),
                               Text(
                                 buttonText,
-                                style: const TextStyle(
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: UColors.background,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.3,
+                                ) ?? const TextStyle(
                                   fontFamily: 'Manrope',
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
@@ -145,3 +151,5 @@ class OnboardingScreen extends StatelessWidget {
     );
   }
 }
+
+typedef OnboardingScreen = UOnboardingScreen;

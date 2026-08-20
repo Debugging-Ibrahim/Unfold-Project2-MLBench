@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import '../../../utils/constants/colors.dart';
+import '../../../utils/constants/text_strings.dart';
+import '../../../utils/theme/custom/text_theme.dart';
 import '../widgets/orbit_hero.dart';
 
-class OnboardingSlideOne extends StatelessWidget {
-  const OnboardingSlideOne({super.key});
+class UOnboardingSlideOne extends StatelessWidget {
+  const UOnboardingSlideOne({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Container(
       color: UColors.background, // Big Stone #141D38
       width: double.infinity,
@@ -19,7 +23,7 @@ class OnboardingSlideOne extends StatelessWidget {
             // Top Hero Orbit Radar Area
             const Expanded(
               flex: 55,
-              child: OrbitHero(),
+              child: UOrbitHero(),
             ),
 
             const SizedBox(height: 12),
@@ -33,10 +37,17 @@ class OnboardingSlideOne extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     // Hogiva Display Headline ("LET'S CONNECT / IN ONE PLACE")
-                    const Text(
-                      "LET'S CONNECT\nIN ONE PLACE",
+                    Text(
+                      UTexts.onBoardingTitle1,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: textTheme.displayLarge?.copyWith(
+                        fontFamily: 'Hogiva',
+                        fontSize: 50.0,
+                        fontWeight: FontWeight.normal,
+                        color: UColors.softWhite,
+                        height: 1.15,
+                        letterSpacing: 1.5,
+                      ) ?? const TextStyle(
                         fontFamily: 'Hogiva',
                         fontSize: 50.0,
                         fontWeight: FontWeight.normal,
@@ -49,22 +60,24 @@ class OnboardingSlideOne extends StatelessWidget {
                     const SizedBox(height: 14),
 
                     // Inline Script Tagline: "Unfold the inner social you"
-                    const Text.rich(
+                    Text.rich(
                       TextSpan(
                         children: [
                           TextSpan(
                             text: 'Unfold',
-                            style: TextStyle(
-                              fontFamily: 'Caveat',
+                            style: textTheme.scriptAccentGold.copyWith(
                               fontSize: 28.0,
-                              fontWeight: FontWeight.bold,
-                              color: UColors.brightSun,
                               fontStyle: FontStyle.italic,
                             ),
                           ),
                           TextSpan(
-                            text: ' the inner social you',
-                            style: TextStyle(
+                            text: ' ${UTexts.onBoardingSubTitle1}',
+                            style: textTheme.bodyLarge?.copyWith(
+                              fontSize: 16.0,
+                              fontWeight: FontWeight.w400,
+                              color: UColors.coolGray,
+                              letterSpacing: 0.5,
+                            ) ?? const TextStyle(
                               fontFamily: 'Manrope',
                               fontSize: 16.0,
                               fontWeight: FontWeight.w400,
@@ -86,3 +99,5 @@ class OnboardingSlideOne extends StatelessWidget {
     );
   }
 }
+
+typedef OnboardingSlideOne = UOnboardingSlideOne;

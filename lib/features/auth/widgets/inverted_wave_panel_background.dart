@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../../utils/constants/colors.dart';
+import '../../../utils/device/device_utility.dart';
 
-/// InvertedWavePanelBackground: Two-tone background featuring a Bright Sun (#FCDB32) upper panel
+/// UInvertedWavePanelBackground: Two-tone background featuring a Bright Sun (#FCDB32) upper panel
 /// with an organic wave bottom edge dipping over the Big Stone (#141D38) lower background.
-class InvertedWavePanelBackground extends StatelessWidget {
-  const InvertedWavePanelBackground({
+class UInvertedWavePanelBackground extends StatelessWidget {
+  const UInvertedWavePanelBackground({
     super.key,
     this.upperHeightRatio = 0.35,
   });
@@ -14,7 +15,7 @@ class InvertedWavePanelBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
+    final screenHeight = UDeviceUtils.getScreenHeight();
     final panelHeight = screenHeight * upperHeightRatio;
 
     return SizedBox(
@@ -41,6 +42,8 @@ class InvertedWavePanelBackground extends StatelessWidget {
     );
   }
 }
+
+typedef InvertedWavePanelBackground = UInvertedWavePanelBackground;
 
 /// Custom Clipper creating an organic, asymmetric wave curve bottom edge matching the reference mockup
 class _OrganicInvertedWaveClipper extends CustomClipper<Path> {

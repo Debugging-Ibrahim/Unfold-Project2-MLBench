@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../../utils/constants/colors.dart';
+import '../../../utils/device/device_utility.dart';
 
-/// WavePanelBackground: Two-tone background featuring a Bright Sun upper panel
+/// UWavePanelBackground: Two-tone background featuring a Bright Sun upper panel
 /// with a smooth, organic wave bottom edge matching the Figma reference design.
-class WavePanelBackground extends StatelessWidget {
-  const WavePanelBackground({
+class UWavePanelBackground extends StatelessWidget {
+  const UWavePanelBackground({
     super.key,
     this.upperHeightRatio = 0.38,
   });
@@ -14,7 +15,7 @@ class WavePanelBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
+    final screenHeight = UDeviceUtils.getScreenHeight();
     final panelHeight = screenHeight * upperHeightRatio;
 
     return SizedBox(
@@ -41,6 +42,8 @@ class WavePanelBackground extends StatelessWidget {
     );
   }
 }
+
+typedef WavePanelBackground = UWavePanelBackground;
 
 /// Custom Clipper creating an organic, asymmetric wave curve bottom edge matching Figma reference
 class _OrganicWaveClipper extends CustomClipper<Path> {

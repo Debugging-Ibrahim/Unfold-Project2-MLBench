@@ -1,62 +1,91 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
-import '../../../utils/popups/snackbars.dart';
+import '../../../utils/constants/text_strings.dart';
+import '../screens/new_post_screen.dart';
+import 'story_view_modal.dart';
 
 class UStoryItem {
   final String id;
   final String name;
   final String imagePath;
+  final List<String> storyImages;
   final bool hasUnseenStory;
 
   const UStoryItem({
     required this.id,
     required this.name,
     required this.imagePath,
+    required this.storyImages,
     this.hasUnseenStory = false,
   });
 }
 
-/// StoryAvatarRow: Full-bleed horizontal story row with "+ New Post" button and enlarged story circles.
-class StoryAvatarRow extends StatelessWidget {
-  const StoryAvatarRow({super.key});
+/// UStoryAvatarRow: Full-bleed horizontal story row with "+ New Post" button and enlarged story circles.
+class UStoryAvatarRow extends StatelessWidget {
+  const UStoryAvatarRow({super.key});
 
   static const List<UStoryItem> stories = [
     UStoryItem(
       id: 'you',
       name: 'You',
       imagePath: UImages.onBoardingOrbitHub,
+      storyImages: [
+        UImages.feedAdrian,
+        UImages.onBoardingCollageFeatured,
+      ],
       hasUnseenStory: false,
     ),
     UStoryItem(
       id: 'aria',
       name: 'Aria',
       imagePath: UImages.onBoardingOrbitAvatar1,
+      storyImages: [
+        UImages.feedAloha,
+        UImages.feedArtem,
+        UImages.onBoardingCollage1,
+      ],
       hasUnseenStory: true,
     ),
     UStoryItem(
       id: 'helen',
       name: 'Helen',
       imagePath: UImages.onBoardingOrbitAvatar2,
+      storyImages: [
+        UImages.feedBlazearth,
+        UImages.onBoardingCollage2,
+      ],
       hasUnseenStory: true,
     ),
     UStoryItem(
       id: 'doquyen',
       name: 'Doquyen',
       imagePath: UImages.onBoardingOrbitAvatar3,
+      storyImages: [
+        UImages.feedEthangorosti,
+        UImages.onBoardingCollage3,
+      ],
       hasUnseenStory: false,
     ),
     UStoryItem(
       id: 'sarah',
       name: 'Sarah',
       imagePath: UImages.onBoardingOrbitAvatar4,
+      storyImages: [
+        UImages.feedLonny,
+        UImages.feedReborn,
+        UImages.onBoardingCollage5,
+      ],
       hasUnseenStory: true,
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -66,9 +95,9 @@ class StoryAvatarRow extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'FOLLOWING',
-                style: TextStyle(
+              Text(
+                UTexts.following,
+                style: textTheme.labelMedium ?? const TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
@@ -80,9 +109,10 @@ class StoryAvatarRow extends StatelessWidget {
               // "+ New Post" Pill Button
               GestureDetector(
                 onTap: () {
-                  USnackbars.showSuccess(
-                    title: 'Create Post',
-                    message: 'New Post composer will open.',
+                  Get.to(
+                    () => const UNewPostScreen(),
+                    transition: Transition.downToUp,
+                    duration: const Duration(milliseconds: 320),
                   );
                 },
                 child: Container(
@@ -107,7 +137,7 @@ class StoryAvatarRow extends StatelessWidget {
                       ),
                       SizedBox(width: 4.0),
                       Text(
-                        'New Post',
+                        UTexts.newPost,
                         style: TextStyle(
                           fontFamily: 'Manrope',
                           fontSize: 13.5,
@@ -131,7 +161,7 @@ class StoryAvatarRow extends StatelessWidget {
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 20.0), // Padding inside scroll viewport
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
             itemCount: stories.length,
             itemBuilder: (context, index) {
               final story = stories[index];
@@ -140,9 +170,14 @@ class StoryAvatarRow extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 18.0),
                 child: GestureDetector(
                   onTap: () {
-                    USnackbars.showSuccess(
-                      title: story.name,
-                      message: 'Viewing ${story.name}\'s story.',
+                    Get.to(
+                      () => UStoryViewModal(
+                        stories: stories,
+                        initialStoryIndex: index,
+                      ),
+                      transition: Transition.zoom,
+                      duration: const Duration(milliseconds: 320),
+                      curve: Curves.easeOutCubic,
                     );
                   },
                   child: Column(
@@ -169,6 +204,7 @@ class StoryAvatarRow extends StatelessWidget {
                           child: Image.asset(
                             story.imagePath,
                             fit: BoxFit.cover,
+                            gaplessPlayback: true,
                             errorBuilder: (context, error, stackTrace) {
                               return Container(
                                 color: UColors.surface,
@@ -206,3 +242,5 @@ class StoryAvatarRow extends StatelessWidget {
     );
   }
 }
+
+typedef StoryAvatarRow = UStoryAvatarRow;

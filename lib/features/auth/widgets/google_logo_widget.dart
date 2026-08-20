@@ -1,9 +1,10 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../../utils/constants/colors.dart';
 
-/// GoogleLogoWidget: Draws the official 4-color Google "G" mark
-class GoogleLogoWidget extends StatelessWidget {
-  const GoogleLogoWidget({
+/// UGoogleLogoWidget: Draws the official 4-color Google "G" mark
+class UGoogleLogoWidget extends StatelessWidget {
+  const UGoogleLogoWidget({
     super.key,
     this.size = 24.0,
   });
@@ -16,13 +17,15 @@ class GoogleLogoWidget extends StatelessWidget {
       width: size,
       height: size,
       child: CustomPaint(
-        painter: _GoogleLogoPainter(),
+        painter: _UGoogleLogoPainter(),
       ),
     );
   }
 }
 
-class _GoogleLogoPainter extends CustomPainter {
+typedef GoogleLogoWidget = UGoogleLogoWidget;
+
+class _UGoogleLogoPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
@@ -37,24 +40,24 @@ class _GoogleLogoPainter extends CustomPainter {
     final rect = Rect.fromCircle(center: center, radius: radius - strokeWidth / 2);
 
     // 1. Red Segment (Top)
-    paint.color = const Color(0xFFEA4335);
+    paint.color = UColors.googleRed;
     canvas.drawArc(rect, -45 * pi / 180, -145 * pi / 180, false, paint);
 
     // 2. Yellow Segment (Bottom-Left)
-    paint.color = const Color(0xFFFBBC05);
+    paint.color = UColors.googleYellow;
     canvas.drawArc(rect, -190 * pi / 180, -60 * pi / 180, false, paint);
 
     // 3. Green Segment (Bottom)
-    paint.color = const Color(0xFF34A853);
+    paint.color = UColors.googleGreen;
     canvas.drawArc(rect, -250 * pi / 180, -85 * pi / 180, false, paint);
 
     // 4. Blue Segment (Right & Center bar)
-    paint.color = const Color(0xFF4285F4);
+    paint.color = UColors.googleBlue;
     canvas.drawArc(rect, -335 * pi / 180, -40 * pi / 180, false, paint);
 
     // Blue horizontal bar in the middle
     final barPaint = Paint()
-      ..color = const Color(0xFF4285F4)
+      ..color = UColors.googleBlue
       ..style = PaintingStyle.fill;
 
     final barRect = Rect.fromLTWH(

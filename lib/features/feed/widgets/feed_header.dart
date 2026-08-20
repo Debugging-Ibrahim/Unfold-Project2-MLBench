@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
+import '../../../utils/constants/text_strings.dart';
 import '../../../utils/popups/snackbars.dart';
 
-/// FeedHeader: Header widget matching reference mockup Image 1.
+/// UFeedHeader: Header widget matching reference mockup Image 1.
 /// Features greeting, Boldonse "YOUR SOCIAL SPACE" headline, notification bell with unread dot, and messaging button.
-class FeedHeader extends StatelessWidget {
-  const FeedHeader({super.key});
+class UFeedHeader extends StatelessWidget {
+  const UFeedHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -20,16 +23,16 @@ class FeedHeader extends StatelessWidget {
           children: [
             // Left: Greeting "Hello, Sarah 👋"
             RichText(
-              text: const TextSpan(
-                style: TextStyle(
+              text: TextSpan(
+                style: textTheme.bodyLarge ?? const TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 15.0,
                   color: UColors.softWhite,
                 ),
-                children: [
-                  TextSpan(text: 'Hello, '),
+                children: const [
+                  TextSpan(text: UTexts.helloGreeting),
                   TextSpan(
-                    text: 'Sarah 👋',
+                    text: UTexts.sarahName,
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: UColors.softWhite,
@@ -46,7 +49,7 @@ class FeedHeader extends StatelessWidget {
                 GestureDetector(
                   onTap: () {
                     USnackbars.showSuccess(
-                      title: 'Notifications',
+                      title: UTexts.notifications,
                       message: 'You have 3 new notifications.',
                     );
                   },
@@ -55,7 +58,7 @@ class FeedHeader extends StatelessWidget {
                       Container(
                         width: 46.0,
                         height: 46.0,
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           shape: BoxShape.circle,
                           color: UColors.surface, // Blue Slate #222D49
                         ),
@@ -94,7 +97,7 @@ class FeedHeader extends StatelessWidget {
                   child: Container(
                     width: 46.0,
                     height: 46.0,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       shape: BoxShape.circle,
                       color: UColors.surface, // Blue Slate #222D49
                     ),
@@ -113,10 +116,10 @@ class FeedHeader extends StatelessWidget {
         const SizedBox(height: 8.0),
 
         // ── Headline: "YOUR SOCIAL SPACE" in Boldonse Font ──
-        const Text(
-          'YOUR SOCIAL\nSPACE',
-          style: TextStyle(
-            fontFamily: 'Boldonse', // Boldonse display font per user directive
+        Text(
+          UTexts.yourSocialSpace,
+          style: textTheme.displayMedium ?? const TextStyle(
+            fontFamily: 'Boldonse',
             fontSize: 34.0,
             fontWeight: FontWeight.normal,
             height: 1.5,
@@ -128,3 +131,5 @@ class FeedHeader extends StatelessWidget {
     );
   }
 }
+
+typedef FeedHeader = UFeedHeader;

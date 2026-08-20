@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import '../../../utils/constants/colors.dart';
+import '../../../utils/constants/text_strings.dart';
+import '../../../utils/theme/custom/text_theme.dart';
 import '../widgets/masonry_collage.dart';
 
-class OnboardingSlideTwo extends StatelessWidget {
-  const OnboardingSlideTwo({super.key});
+class UOnboardingSlideTwo extends StatelessWidget {
+  const UOnboardingSlideTwo({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Container(
       color: UColors.background, // Big Stone #141D38
       width: double.infinity,
@@ -18,7 +22,7 @@ class OnboardingSlideTwo extends StatelessWidget {
             // Top Hero Masonry Collage Area (~58% vertical flex)
             const Expanded(
               flex: 58,
-              child: MasonryCollage(),
+              child: UMasonryCollage(),
             ),
 
             // Middle Typography Section (Left Aligned per Figma design)
@@ -33,10 +37,17 @@ class OnboardingSlideTwo extends StatelessWidget {
                     const SizedBox(height: 8),
 
                     // Headline ("CONNECT WITH / PEOPLE EASILY")
-                    const Text(
-                      "CONNECT WITH\nPEOPLE EASILY",
+                    Text(
+                      UTexts.onBoardingTitle2,
                       textAlign: TextAlign.left,
-                      style: TextStyle(
+                      style: textTheme.displayLarge?.copyWith(
+                        fontFamily: 'Hogiva',
+                        fontSize: 44.0,
+                        fontWeight: FontWeight.normal,
+                        color: UColors.softWhite,
+                        height: 1.12,
+                        letterSpacing: 1.5,
+                      ) ?? const TextStyle(
                         fontFamily: 'Hogiva',
                         fontSize: 44.0,
                         fontWeight: FontWeight.normal,
@@ -49,22 +60,24 @@ class OnboardingSlideTwo extends StatelessWidget {
                     const SizedBox(height: 14),
 
                     // Tagline: "Explore posts across every interest"
-                    const Text.rich(
+                    Text.rich(
                       TextSpan(
                         children: [
                           TextSpan(
                             text: 'Explore ',
-                            style: TextStyle(
-                              fontFamily: 'Caveat',
+                            style: textTheme.scriptAccentGold.copyWith(
                               fontSize: 28.0,
-                              fontWeight: FontWeight.bold,
-                              color: UColors.brightSun,
                               fontStyle: FontStyle.italic,
                             ),
                           ),
                           TextSpan(
-                            text: ' posts across every interest',
-                            style: TextStyle(
+                            text: UTexts.onBoardingSubTitle2,
+                            style: textTheme.bodyLarge?.copyWith(
+                              fontSize: 16.0,
+                              fontWeight: FontWeight.w400,
+                              color: UColors.coolGray,
+                              letterSpacing: 0.3,
+                            ) ?? const TextStyle(
                               fontFamily: 'Manrope',
                               fontSize: 16.0,
                               fontWeight: FontWeight.w400,
@@ -86,3 +99,5 @@ class OnboardingSlideTwo extends StatelessWidget {
     );
   }
 }
+
+typedef OnboardingSlideTwo = UOnboardingSlideTwo;

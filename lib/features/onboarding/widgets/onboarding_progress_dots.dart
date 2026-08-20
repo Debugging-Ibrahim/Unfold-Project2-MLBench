@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../utils/constants/colors.dart';
 
-class OnboardingProgressDots extends StatelessWidget {
-  const OnboardingProgressDots({
+class UOnboardingProgressDots extends StatelessWidget {
+  const UOnboardingProgressDots({
     super.key,
     required this.currentPage,
     this.totalDots = 3,
@@ -41,3 +41,5 @@ class OnboardingProgressDots extends StatelessWidget {
     );
   }
 }
+
+typedef OnboardingProgressDots = UOnboardingProgressDots;

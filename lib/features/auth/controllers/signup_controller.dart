@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../../../navigation_menu.dart';
+import '../../../utils/constants/colors.dart';
 
 /// SignupController: Shared GetX controller managing state across
 /// Signup Step 1 (Profile Details) and Signup Step 2 (Interests).
@@ -67,10 +68,10 @@ class SignupController extends GetxController {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.dark(
-              primary: Color(0xFFFCDB32), // Bright Sun
-              onPrimary: Color(0xFF141D38), // Big Stone
-              surface: Color(0xFF222D49), // Blue Slate
-              onSurface: Color(0xFFF3F1E8), // Soft White
+              primary: UColors.brightSun,
+              onPrimary: UColors.background,
+              surface: UColors.surface,
+              onSurface: UColors.softWhite,
             ),
           ),
           child: child!,

@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
 
-/// AuthTextField: Reusable input field for authentication screens.
+/// UAuthTextField: Reusable input field for authentication screens.
 /// Features a Bright Sun (#FCDB32) yellow center-aligned top label,
 /// left-aligned input text & hint, Blue Slate (#222D49) fill with 100% smooth rounded pill shape,
 /// NO OUTLINE, and optional password visibility toggle.
-class AuthTextField extends StatelessWidget {
-  const AuthTextField({
+class UAuthTextField extends StatelessWidget {
+  const UAuthTextField({
     super.key,
     required this.label,
     required this.hintText,
@@ -111,3 +111,5 @@ class AuthTextField extends StatelessWidget {
     );
   }
 }
+
+typedef AuthTextField = UAuthTextField;

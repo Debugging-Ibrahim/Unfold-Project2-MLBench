@@ -1,18 +1,76 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
 import '../../../utils/popups/snackbars.dart';
-import '../controllers/feed_controller.dart';
 
-/// PostCard: Single dummy post card widget matching reference mockup Image 1.
-class PostCard extends StatelessWidget {
-  const PostCard({super.key});
+class UPostData {
+  final String id;
+  final String userName;
+  final String userHandle;
+  final String userAvatar;
+  final String timeAgo;
+  final String postImage;
+  final String caption;
+  final String likesCount;
+  final String commentsCount;
+  final bool initialIsLiked;
+  final bool initialIsSaved;
+
+  const UPostData({
+    required this.id,
+    required this.userName,
+    required this.userHandle,
+    required this.userAvatar,
+    required this.timeAgo,
+    required this.postImage,
+    required this.caption,
+    required this.likesCount,
+    required this.commentsCount,
+    this.initialIsLiked = false,
+    this.initialIsSaved = false,
+  });
+}
+
+/// UPostCard: Reusable post card widget supporting dynamic UPostData.
+class UPostCard extends StatefulWidget {
+  const UPostCard({
+    super.key,
+    this.post,
+  });
+
+  final UPostData? post;
+
+  @override
+  State<UPostCard> createState() => _UPostCardState();
+}
+
+class _UPostCardState extends State<UPostCard> {
+  late bool isLiked;
+  late bool isSaved;
+
+  @override
+  void initState() {
+    super.initState();
+    isLiked = widget.post?.initialIsLiked ?? false;
+    isSaved = widget.post?.initialIsSaved ?? false;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final controller = FeedController.instance;
+    final post = widget.post ??
+        const UPostData(
+          id: 'default',
+          userName: 'Aria Kaur',
+          userHandle: '@aria.kaur',
+          userAvatar: UImages.onBoardingOrbitAvatar1,
+          timeAgo: '2 min ago',
+          postImage: UImages.feedAdrian,
+          caption: 'Chasing light at golden hour ✨',
+          likesCount: '72.4k',
+          commentsCount: '9.1k',
+        );
 
     return Container(
       decoration: BoxDecoration(
@@ -49,7 +107,7 @@ class PostCard extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(20.0),
                     child: Image.asset(
-                      UImages.onBoardingOrbitAvatar1,
+                      post.userAvatar,
                       fit: BoxFit.cover,
                     ),
                   ),
@@ -62,9 +120,9 @@ class PostCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Aria Kaur',
-                        style: TextStyle(
+                      Text(
+                        post.userName,
+                        style: const TextStyle(
                           fontFamily: 'Manrope',
                           fontSize: 15.0,
                           fontWeight: FontWeight.w700,
@@ -73,7 +131,7 @@ class PostCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2.0),
                       Text(
-                        '@aria.kaur · 2 min ago',
+                        '${post.userHandle} · ${post.timeAgo}',
                         style: TextStyle(
                           fontFamily: 'Manrope',
                           fontSize: 12.0,
@@ -108,22 +166,41 @@ class PostCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(16.0),
             child: AspectRatio(
               aspectRatio: 1.0,
-              child: Image.asset(
-                UImages.onBoardingCollageFeatured, // Midjourney blurred portrait asset
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: UColors.background,
-                    child: const Center(
-                      child: Icon(
-                        Iconsax.image,
-                        color: UColors.coolGray,
-                        size: 40,
-                      ),
+              child: post.postImage.startsWith('assets/')
+                  ? Image.asset(
+                      post.postImage,
+                      fit: BoxFit.cover,
+                      gaplessPlayback: true,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          color: UColors.background,
+                          child: const Center(
+                            child: Icon(
+                              Iconsax.image,
+                              color: UColors.coolGray,
+                              size: 40,
+                            ),
+                          ),
+                        );
+                      },
+                    )
+                  : Image.file(
+                      File(post.postImage),
+                      fit: BoxFit.cover,
+                      gaplessPlayback: true,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          color: UColors.background,
+                          child: const Center(
+                            child: Icon(
+                              Iconsax.image,
+                              color: UColors.coolGray,
+                              size: 40,
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
             ),
           ),
 
@@ -131,8 +208,8 @@ class PostCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
             child: RichText(
-              text: const TextSpan(
-                style: TextStyle(
+              text: TextSpan(
+                style: const TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 13.5,
                   height: 1.35,
@@ -140,13 +217,13 @@ class PostCard extends StatelessWidget {
                 ),
                 children: [
                   TextSpan(
-                    text: '@aria.kaur ',
-                    style: TextStyle(
+                    text: '${post.userHandle} ',
+                    style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       color: UColors.coolGray,
                     ),
                   ),
-                  TextSpan(text: 'Chasing light at golden hour ✨'),
+                  TextSpan(text: post.caption),
                 ],
               ),
             ),
@@ -159,41 +236,42 @@ class PostCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 // Like Button (Warm Coral #C87578 when active)
-                Obx(() {
-                  final isLiked = controller.isLiked.value;
-
-                  return GestureDetector(
-                    onTap: controller.toggleLike,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
-                      decoration: BoxDecoration(
-                        color: isLiked
-                            ? UColors.warmCoral.withValues(alpha: 0.18)
-                            : UColors.background.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(20.0),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            isLiked ? Iconsax.heart5 : Iconsax.heart,
-                            size: 22.0,
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      isLiked = !isLiked;
+                    });
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
+                    decoration: BoxDecoration(
+                      color: isLiked
+                          ? UColors.warmCoral.withValues(alpha: 0.18)
+                          : UColors.background.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(20.0),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          isLiked ? Iconsax.heart5 : Iconsax.heart,
+                          size: 22.0,
+                          color: isLiked ? UColors.warmCoral : UColors.softWhite,
+                        ),
+                        const SizedBox(width: 6.0),
+                        Text(
+                          post.likesCount,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 13.0,
+                            fontWeight: FontWeight.w600,
                             color: isLiked ? UColors.warmCoral : UColors.softWhite,
                           ),
-                          const SizedBox(width: 6.0),
-                          Text(
-                            '72.4k',
-                            style: TextStyle(
-                              fontFamily: 'Manrope',
-                              fontSize: 13.0,
-                              fontWeight: FontWeight.w600,
-                              color: isLiked ? UColors.warmCoral : UColors.softWhite,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  );
-                }),
+                  ),
+                ),
 
                 // Comment Button
                 GestureDetector(
@@ -209,17 +287,17 @@ class PostCard extends StatelessWidget {
                       color: UColors.background.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(20.0),
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Iconsax.message,
                           size: 22.0,
                           color: UColors.softWhite,
                         ),
-                        SizedBox(width: 6.0),
+                        const SizedBox(width: 6.0),
                         Text(
-                          '9.1k',
-                          style: TextStyle(
+                          post.commentsCount,
+                          style: const TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: 13.0,
                             fontWeight: FontWeight.w600,
@@ -232,27 +310,28 @@ class PostCard extends StatelessWidget {
                 ),
 
                 // Save / Bookmark Button (Bright Sun #FCDB32 when active)
-                Obx(() {
-                  final isSaved = controller.isSaved.value;
-
-                  return GestureDetector(
-                    onTap: controller.toggleSave,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
-                      decoration: BoxDecoration(
-                        color: isSaved
-                            ? UColors.brightSun.withValues(alpha: 0.18)
-                            : UColors.background.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(20.0),
-                      ),
-                      child: Icon(
-                        isSaved ? Iconsax.archive_15 : Iconsax.archive_1,
-                        size: 22.0,
-                        color: isSaved ? UColors.brightSun : UColors.softWhite,
-                      ),
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      isSaved = !isSaved;
+                    });
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
+                    decoration: BoxDecoration(
+                      color: isSaved
+                          ? UColors.brightSun.withValues(alpha: 0.18)
+                          : UColors.background.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(20.0),
                     ),
-                  );
-                }),
+                    child: Icon(
+                      isSaved ? Iconsax.archive_15 : Iconsax.archive_1,
+                      size: 22.0,
+                      color: isSaved ? UColors.brightSun : UColors.softWhite,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -261,3 +340,5 @@ class PostCard extends StatelessWidget {
     );
   }
 }
+
+typedef PostCard = UPostCard;

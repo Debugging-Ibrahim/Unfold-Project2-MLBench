@@ -5,8 +5,8 @@ import '../../../utils/constants/image_strings.dart';
 
 /// The central Orbit Hero component with a prominent radar web background,
 /// a large central hub photo, and 4 orbiting avatar photos with Bright Sun glow rings.
-class OrbitHero extends StatelessWidget {
-  const OrbitHero({super.key});
+class UOrbitHero extends StatelessWidget {
+  const UOrbitHero({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -146,6 +146,8 @@ class OrbitHero extends StatelessWidget {
     );
   }
 }
+
+typedef OrbitHero = UOrbitHero;
 
 /// Custom painter for the radar web background (concentric dashed circles + radiating lines + texture dots)
 class OrbitWebPainter extends CustomPainter {

@@ -3,27 +3,30 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
+import '../../../utils/constants/text_strings.dart';
 import '../../../utils/device/device_utility.dart';
+import '../../../utils/theme/custom/text_theme.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/wave_panel_background.dart';
 import 'signup_profile_screen.dart';
 
-/// SignInScreen: Two-tone organic wave panel layout for UnFold user authentication.
-class SignInScreen extends StatelessWidget {
-  const SignInScreen({super.key});
+/// USignInScreen: Two-tone organic wave panel layout for UnFold user authentication.
+class USignInScreen extends StatelessWidget {
+  const USignInScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(AuthController());
     final screenHeight = UDeviceUtils.getScreenHeight();
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       backgroundColor: UColors.background, // Big Stone #141D38
       body: Stack(
         children: [
           // 1. Two-Tone Wave Background
-          const WavePanelBackground(upperHeightRatio: 0.38),
+          const UWavePanelBackground(upperHeightRatio: 0.38),
 
           // 2. Main Content Layout
           SafeArea(
@@ -76,14 +79,9 @@ class SignInScreen extends StatelessWidget {
                           foregroundColor: UColors.background,
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                         ),
-                        child: const Text(
-                          'Sign Up',
-                          style: TextStyle(
-                            fontFamily: 'Caveat',
-                            fontSize: 22.0,
-                            fontWeight: FontWeight.w700,
-                            color: UColors.background, // Big Stone #141D38
-                          ),
+                        child: Text(
+                          UTexts.signUp,
+                          style: textTheme.scriptAccent.copyWith(color: UColors.background),
                         ),
                       ),
                     ],
@@ -92,10 +90,10 @@ class SignInScreen extends StatelessWidget {
 
                 // ── Upper Panel Header Text (Headline & Subtitle) ──
                 SizedBox(height: screenHeight * 0.02),
-                const Text(
-                  'SIGN IN',
+                Text(
+                  UTexts.signInHeader,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: textTheme.displayLarge?.copyWith(color: UColors.background) ?? const TextStyle(
                     fontFamily: 'Hogiva', // Hogiva display font per user directive
                     fontSize: 42.0,
                     fontWeight: FontWeight.normal,
@@ -109,17 +107,17 @@ class SignInScreen extends StatelessWidget {
                 // Subtitle: "Been So long...Missed UNFOLDING with You"
                 RichText(
                   textAlign: TextAlign.center,
-                  text: const TextSpan(
-                    style: TextStyle(
+                  text: TextSpan(
+                    style: textTheme.bodyLarge?.copyWith(color: UColors.background) ?? const TextStyle(
                       fontFamily: 'Manrope',
                       fontSize: 14.5,
                       fontWeight: FontWeight.w500,
                       color: UColors.background, // Big Stone #141D38
                     ),
-                    children: [
-                      TextSpan(text: 'Been So long...Missed '),
+                    children: const [
+                      TextSpan(text: UTexts.beenSoLongMissed),
                       TextSpan(
-                        text: 'UNFOLDING ',
+                        text: UTexts.unfoldingScript,
                         style: TextStyle(
                           fontFamily: 'Caveat',
                           fontSize: 22.0,
@@ -128,7 +126,7 @@ class SignInScreen extends StatelessWidget {
                           color: UColors.background,
                         ),
                       ),
-                      TextSpan(text: 'with You'),
+                      TextSpan(text: UTexts.withYou),
                     ],
                   ),
                 ),
@@ -180,8 +178,8 @@ class SignInScreen extends StatelessWidget {
                         }),
 
                         // Email Field (Center-aligned text and hint)
-                        AuthTextField(
-                          label: 'Email',
+                        UAuthTextField(
+                          label: UTexts.email,
                           hintText: 'you@example.com',
                           controller: controller.emailController,
                           keyboardType: TextInputType.emailAddress,
@@ -192,8 +190,8 @@ class SignInScreen extends StatelessWidget {
 
                         // Password Field (Center-aligned text and hint)
                         Obx(
-                          () => AuthTextField(
-                            label: 'Password',
+                          () => UAuthTextField(
+                            label: UTexts.password,
                             hintText: '••••••••',
                             controller: controller.passwordController,
                             isPassword: true,
@@ -209,8 +207,8 @@ class SignInScreen extends StatelessWidget {
                           child: TextButton(
                             onPressed: () {
                               Get.snackbar(
-                                'Forgot Password',
-                                'Password reset link will be sent to your email.',
+                                UTexts.forgetPasswordTitle,
+                                UTexts.forgetPasswordSubTitle,
                                 snackPosition: SnackPosition.BOTTOM,
                                 backgroundColor: UColors.surfaceElevated,
                                 colorText: UColors.softWhite,
@@ -219,9 +217,9 @@ class SignInScreen extends StatelessWidget {
                             style: TextButton.styleFrom(
                               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                             ),
-                            child: const Text(
-                              'Forgot Password?',
-                              style: TextStyle(
+                            child: Text(
+                              UTexts.forgetPassword,
+                              style: textTheme.bodySmall?.copyWith(color: UColors.dustyBlue) ?? const TextStyle(
                                 fontFamily: 'Manrope',
                                 fontSize: 13.0,
                                 fontWeight: FontWeight.w500,
@@ -271,18 +269,21 @@ class SignInScreen extends StatelessWidget {
                                         color: UColors.background,
                                       ),
                                     )
-                                  : const Row(
+                                  : Row(
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
-                                        Icon(
+                                        const Icon(
                                           Iconsax.login_1,
                                           size: 20.0,
                                           color: UColors.background,
                                         ),
-                                        SizedBox(width: 10.0),
+                                        const SizedBox(width: 10.0),
                                         Text(
-                                          'Sign In',
-                                          style: TextStyle(
+                                          UTexts.signIn,
+                                          style: textTheme.titleLarge?.copyWith(
+                                            color: UColors.background,
+                                            letterSpacing: 0.3,
+                                          ) ?? const TextStyle(
                                             fontFamily: 'Manrope',
                                             fontSize: 16.0,
                                             fontWeight: FontWeight.w700,
@@ -307,11 +308,11 @@ class SignInScreen extends StatelessWidget {
                                 thickness: 1.0,
                               ),
                             ),
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 16.0),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16.0),
                               child: Text(
-                                'or Sign In with',
-                                style: TextStyle(
+                                UTexts.orSignInWith,
+                                style: textTheme.bodySmall?.copyWith(color: UColors.slateGray) ?? const TextStyle(
                                   fontFamily: 'Manrope',
                                   fontSize: 13.0,
                                   fontWeight: FontWeight.w500,
@@ -377,3 +378,5 @@ class SignInScreen extends StatelessWidget {
     );
   }
 }
+
+typedef SignInScreen = USignInScreen;

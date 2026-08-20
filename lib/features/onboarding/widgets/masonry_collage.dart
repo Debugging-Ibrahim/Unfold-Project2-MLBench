@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
 
-/// MasonryCollage: 8-tile dense, overlapping, rotated photo collage for Onboarding Slide 2.
+/// UMasonryCollage: 8-tile dense, overlapping, rotated photo collage for Onboarding Slide 2.
 /// All positions, sizes, and offsets are computed proportionally from available container width & height.
-class MasonryCollage extends StatelessWidget {
-  const MasonryCollage({super.key});
+class UMasonryCollage extends StatelessWidget {
+  const UMasonryCollage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -239,3 +239,5 @@ class MasonryCollage extends StatelessWidget {
     );
   }
 }
+
+typedef MasonryCollage = UMasonryCollage;

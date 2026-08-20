@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
+import '../../../utils/constants/text_strings.dart';
+import '../../../utils/theme/custom/text_theme.dart';
 import '../controllers/signup_controller.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/dob_timeline_picker.dart';
@@ -10,13 +12,14 @@ import '../widgets/inverted_wave_panel_background.dart';
 import 'sign_in_screen.dart';
 import 'signup_interests_screen.dart';
 
-/// SignupProfileScreen: Signup Step 1 of 2 (Profile Details) with clean, spacious layout.
-class SignupProfileScreen extends StatelessWidget {
-  const SignupProfileScreen({super.key});
+/// USignupProfileScreen: Signup Step 1 of 2 (Profile Details) with clean, spacious layout.
+class USignupProfileScreen extends StatelessWidget {
+  const USignupProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(SignupController());
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       backgroundColor: UColors.background, // Big Stone #141D38
@@ -30,7 +33,7 @@ class SignupProfileScreen extends StatelessWidget {
               left: 0,
               right: 0,
               height: 290.0,
-              child: InvertedWavePanelBackground(upperHeightRatio: 1.0),
+              child: UInvertedWavePanelBackground(upperHeightRatio: 1.0),
             ),
 
             // 2. Main Content Layout (Entire Screen Scrollable)
@@ -82,21 +85,15 @@ class SignupProfileScreen extends StatelessWidget {
 
                         // "Sign In" Text Link Button (Caveat Script Font)
                         TextButton(
-                          onPressed: () => Get.off(() => const SignInScreen()),
+                          onPressed: () => Get.off(() => const USignInScreen()),
                           style: TextButton.styleFrom(
                             foregroundColor: UColors.background,
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 4),
                           ),
-                          child: const Text(
-                            'Sign In',
-                            style: TextStyle(
-                              fontFamily: 'Caveat',
-                              fontSize: 22.0,
-                              fontWeight: FontWeight.w700,
-                              fontStyle: FontStyle.italic,
-                              color: UColors.background, // Big Stone #141D38
-                            ),
+                          child: Text(
+                            UTexts.signIn,
+                            style: textTheme.scriptAccent.copyWith(color: UColors.background),
                           ),
                         ),
                       ],
@@ -114,8 +111,14 @@ class SignupProfileScreen extends StatelessWidget {
                             padding:
                                 const EdgeInsets.only(top: 4.0, bottom: 4.0),
                             child: RichText(
-                              text: const TextSpan(
-                                style: TextStyle(
+                              text: TextSpan(
+                                style: textTheme.displayMedium?.copyWith(
+                                  fontFamily: 'Hogiva',
+                                  fontSize: 34.0,
+                                  color: UColors.background,
+                                  height: 1.30,
+                                  letterSpacing: 0.5,
+                                ) ?? const TextStyle(
                                   fontFamily: 'Hogiva',
                                   fontSize: 34.0,
                                   color:
@@ -123,7 +126,7 @@ class SignupProfileScreen extends StatelessWidget {
                                   height: 1.30,
                                   letterSpacing: 0.5,
                                 ),
-                                children: [
+                                children: const [
                                   TextSpan(text: "Let's get you\n"),
                                   TextSpan(
                                     text: 'UnFolding',
@@ -204,8 +207,8 @@ class SignupProfileScreen extends StatelessWidget {
                     // ── Lower Form Fields (Spacious, Un-cluttered Layout) ──
 
                     // 1. Email Field
-                    AuthTextField(
-                      label: 'Email',
+                    UAuthTextField(
+                      label: UTexts.email,
                       hintText: 'you@example.com',
                       controller: controller.emailController,
                       keyboardType: TextInputType.emailAddress,
@@ -216,8 +219,8 @@ class SignupProfileScreen extends StatelessWidget {
 
                     // 2. Password Field
                     Obx(
-                      () => AuthTextField(
-                        label: 'Password',
+                      () => UAuthTextField(
+                        label: UTexts.password,
                         hintText: '••••••••',
                         controller: controller.passwordController,
                         isPassword: true,
@@ -230,9 +233,9 @@ class SignupProfileScreen extends StatelessWidget {
                     const SizedBox(height: 20.0),
 
                     // 3. Username Field
-                    AuthTextField(
-                      label: 'Username',
-                      hintText: 'Mira Davis',
+                    UAuthTextField(
+                      label: UTexts.username,
+                      hintText: '@Mira_Davis',
                       controller: controller.usernameController,
                       textInputAction: TextInputAction.next,
                     ),
@@ -244,14 +247,14 @@ class SignupProfileScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: _buildCircularPillInput(
-                            hintText: 'First Name',
+                            hintText: UTexts.firstName,
                             controller: controller.firstNameController,
                           ),
                         ),
                         const SizedBox(width: 14.0),
                         Expanded(
                           child: _buildCircularPillInput(
-                            hintText: 'Last Name',
+                            hintText: UTexts.lastName,
                             controller: controller.lastNameController,
                           ),
                         ),
@@ -264,10 +267,10 @@ class SignupProfileScreen extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
-                          'Gender',
+                        Text(
+                          UTexts.gender,
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: textTheme.titleSmall?.copyWith(color: UColors.brightSun) ?? const TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
@@ -280,18 +283,18 @@ class SignupProfileScreen extends StatelessWidget {
                             children: [
                               Expanded(
                                 flex: 3,
-                                child: _buildGenderChip('Male', controller),
+                                child: _buildGenderChip(UTexts.male, controller),
                               ),
                               const SizedBox(width: 8.0),
                               Expanded(
                                 flex: 4,
-                                child: _buildGenderChip('Female', controller),
+                                child: _buildGenderChip(UTexts.female, controller),
                               ),
                               const SizedBox(width: 8.0),
                               Expanded(
                                 flex: 6,
                                 child: _buildGenderChip(
-                                    'Prefer not to say', controller),
+                                    UTexts.preferNotToSay, controller),
                               ),
                             ],
                           ),
@@ -301,14 +304,14 @@ class SignupProfileScreen extends StatelessWidget {
 
                     const SizedBox(height: 20.0),
 
-                    // 6. Date of Birth * Section (Themed DobTimelinePicker)
+                    // 6. Date of Birth * Section (Themed UDobTimelinePicker)
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
-                          'Date of Birth *',
+                        Text(
+                          '${UTexts.dateOfBirth} *',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: textTheme.titleSmall?.copyWith(color: UColors.brightSun) ?? const TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
@@ -317,7 +320,7 @@ class SignupProfileScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 8.0),
                         Obx(
-                          () => DobTimelinePicker(
+                          () => UDobTimelinePicker(
                             selectedDate: controller.dateOfBirth.value,
                             onDateSelected: (date) =>
                                 controller.dateOfBirth.value = date,
@@ -332,10 +335,10 @@ class SignupProfileScreen extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
-                          'Address ( Optional )',
+                        Text(
+                          UTexts.addressOptional,
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: textTheme.titleSmall?.copyWith(color: UColors.brightSun) ?? const TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
@@ -386,10 +389,10 @@ class SignupProfileScreen extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
-                          'Tell us about yourself ( Optional )',
+                        Text(
+                          UTexts.bioOptional,
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: textTheme.titleSmall?.copyWith(color: UColors.brightSun) ?? const TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
@@ -495,9 +498,13 @@ class SignupProfileScreen extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               const Spacer(),
-                              const Text(
-                                'Continue',
-                                style: TextStyle(
+                              Text(
+                                UTexts.uContinue,
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: UColors.background,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.3,
+                                ) ?? const TextStyle(
                                   fontFamily: 'Manrope',
                                   fontSize: 16.0,
                                   fontWeight: FontWeight.w700,
@@ -617,3 +624,5 @@ class SignupProfileScreen extends StatelessWidget {
     );
   }
 }
+
+typedef SignupProfileScreen = USignupProfileScreen;

@@ -5,10 +5,10 @@ import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
 import '../../../utils/constants/colors.dart';
 
-/// DobTimelinePicker: Themed horizontal Date of Birth timeline picker widget
+/// UDobTimelinePicker: Themed horizontal Date of Birth timeline picker widget
 /// with dedicated Month and Year selectors allowing instant selection of Day, Month, and Year.
-class DobTimelinePicker extends StatelessWidget {
-  const DobTimelinePicker({
+class UDobTimelinePicker extends StatelessWidget {
+  const UDobTimelinePicker({
     super.key,
     required this.selectedDate,
     required this.onDateSelected,
@@ -433,3 +433,5 @@ class DobTimelinePicker extends StatelessWidget {
     );
   }
 }
+
+typedef DobTimelinePicker = UDobTimelinePicker;

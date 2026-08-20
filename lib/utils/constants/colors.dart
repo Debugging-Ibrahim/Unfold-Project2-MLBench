@@ -59,4 +59,10 @@ class UColors {
   static const Color softWhite = textPrimary;
   static const Color coolGray = textSecondary;
   static const Color slateGray = textMuted;
+
+  // Third-Party Brand Colors
+  static const Color googleRed = Color(0xFFEA4335);
+  static const Color googleYellow = Color(0xFFFBBC05);
+  static const Color googleGreen = Color(0xFF34A853);
+  static const Color googleBlue = Color(0xFF4285F4);
 }

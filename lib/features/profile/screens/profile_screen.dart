@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
+import '../../../utils/constants/text_strings.dart';
 import '../../../utils/popups/snackbars.dart';
 import '../controllers/profile_controller.dart';
 
@@ -11,37 +12,44 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   static const List<String> userPosts = [
+    UImages.feedAdrian,
+    UImages.feedBlazearth,
     UImages.onBoardingCollageFeatured,
+    UImages.feedEthangorosti,
     UImages.onBoardingCollage1,
+    UImages.feedLonny,
     UImages.onBoardingCollage2,
+    UImages.feedReborn,
     UImages.onBoardingCollage3,
-    UImages.onBoardingCollage5,
-    UImages.onBoardingCollage6,
-    UImages.onBoardingCollage7,
-    UImages.onBoardingCollage8,
-    UImages.onBoardingOrbitHub,
   ];
 
   static const List<String> savedPosts = [
-    UImages.onBoardingCollage3,
+    UImages.feedAloha,
+    UImages.feedArtem,
+    UImages.onBoardingCollage5,
     UImages.onBoardingCollage6,
-    UImages.onBoardingOrbitAvatar2,
-    UImages.onBoardingCollage2,
   ];
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(ProfileController());
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       backgroundColor: UColors.background, // Big Stone #141D38
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.only(
-            top: 12.0,
-            bottom: 110.0, // Clearance for floating bottom navbar
-          ),
+        child: RefreshIndicator(
+          onRefresh: () async {
+            await Future.delayed(const Duration(milliseconds: 800));
+          },
+          color: UColors.brightSun,
+          backgroundColor: UColors.surface,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+            padding: const EdgeInsets.only(
+              top: 12.0,
+              bottom: 110.0, // Clearance for floating bottom navbar
+            ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -102,7 +110,7 @@ class ProfileScreen extends StatelessWidget {
                               GestureDetector(
                                 onTap: () {
                                   USnackbars.showSuccess(
-                                    title: 'Share Profile',
+                                    title: UTexts.share,
                                     message: 'Profile link copied to clipboard.',
                                   );
                                 },
@@ -124,7 +132,7 @@ class ProfileScreen extends StatelessWidget {
                               GestureDetector(
                                 onTap: () {
                                   USnackbars.showSuccess(
-                                    title: 'Settings',
+                                    title: UTexts.settings,
                                     message: 'Settings panel will open.',
                                   );
                                 },
@@ -155,10 +163,10 @@ class ProfileScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Mira Davis',
-                              style: TextStyle(
-                                fontFamily: 'Boldonse', // Boldonse display font
+                            Text(
+                              UTexts.profileName,
+                              style: textTheme.displaySmall ?? const TextStyle(
+                                fontFamily: 'Boldonse',
                                 fontSize: 26.0,
                                 fontWeight: FontWeight.normal,
                                 color: UColors.softWhite,
@@ -166,9 +174,9 @@ class ProfileScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 2.0),
-                            const Text(
-                              '@mira_davis',
-                              style: TextStyle(
+                            Text(
+                              UTexts.profileHandle,
+                              style: textTheme.titleSmall?.copyWith(color: UColors.brightSun) ?? const TextStyle(
                                 fontFamily: 'Manrope',
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w600,
@@ -177,8 +185,8 @@ class ProfileScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 10.0),
                             Text(
-                              'Visual Storyteller | Capturing moments in light & motion ✨',
-                              style: TextStyle(
+                              UTexts.profileBio,
+                              style: textTheme.bodyMedium ?? TextStyle(
                                 fontFamily: 'Manrope',
                                 fontSize: 13.0,
                                 fontWeight: FontWeight.w400,
@@ -202,11 +210,11 @@ class ProfileScreen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            _buildStatColumn('1.2k', 'Posts'),
+                            _buildStatColumn('1.2k', UTexts.postsLabel),
                             _buildStatDivider(),
-                            _buildStatColumn('48.5k', 'Followers'),
+                            _buildStatColumn('48.5k', UTexts.followers),
                             _buildStatDivider(),
-                            _buildStatColumn('320', 'Following'),
+                            _buildStatColumn('320', UTexts.following),
                           ],
                         ),
                       ),
@@ -220,7 +228,7 @@ class ProfileScreen extends StatelessWidget {
                         child: ElevatedButton(
                           onPressed: () {
                             USnackbars.showSuccess(
-                              title: 'Edit Profile',
+                              title: UTexts.editProfile,
                               message: 'Edit profile editor will open.',
                             );
                           },
@@ -233,7 +241,7 @@ class ProfileScreen extends StatelessWidget {
                             ),
                           ),
                           child: const Text(
-                            'Edit Profile',
+                            UTexts.editProfile,
                             style: TextStyle(
                               fontFamily: 'Manrope',
                               fontSize: 14.5,
@@ -444,7 +452,8 @@ class ProfileScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 
   /// Stat Column Helper
