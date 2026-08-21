@@ -1,6 +1,51 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 
+/// UCommentModel: Data model representing a comment under a post.
+class UCommentModel {
+  final String id;
+  final String postId;
+  final String authorId;
+  final String authorName;
+  final String authorAvatar;
+  final String text;
+  final String createdAt;
+
+  UCommentModel({
+    required this.id,
+    required this.postId,
+    required this.authorId,
+    required this.authorName,
+    required this.authorAvatar,
+    required this.text,
+    required this.createdAt,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'postId': postId,
+      'authorId': authorId,
+      'authorName': authorName,
+      'authorAvatar': authorAvatar,
+      'text': text,
+      'createdAt': createdAt,
+    };
+  }
+
+  factory UCommentModel.fromMap(Map<String, dynamic> map, String docId) {
+    return UCommentModel(
+      id: docId,
+      postId: map['postId'] ?? '',
+      authorId: map['authorId'] ?? '',
+      authorName: map['authorName'] ?? '',
+      authorAvatar: map['authorAvatar'] ?? '',
+      text: map['text'] ?? '',
+      createdAt: map['createdAt'] ?? '',
+    );
+  }
+}
+
 /// UPostModel: Firestore document representation of a post.
 class UPostModel {
   final String id;
@@ -66,7 +111,7 @@ class UPostModel {
   }
 }
 
-/// UPostRepository: Firestore service managing 'posts' collection and user post counts.
+/// UPostRepository: Firestore service managing 'posts' collection, likes, comments, and post count.
 class UPostRepository extends GetxController {
   static UPostRepository get instance => Get.find();
 
@@ -76,8 +121,6 @@ class UPostRepository extends GetxController {
   Future<void> createPost(UPostModel post) async {
     try {
       await _db.collection('posts').doc(post.id).set(post.toJson());
-
-      // Increment post count in users/{uid} doc
       await incrementUserPostCount(post.authorId);
     } catch (e) {
       throw 'Failed to create post document: ${e.toString()}';
@@ -95,6 +138,55 @@ class UPostRepository extends GetxController {
     }
   }
 
+  /// Toggle like/unlike post atomically in Firestore
+  Future<void> toggleLikePost(String postId, String userId, bool isLiked) async {
+    try {
+      final postRef = _db.collection('posts').doc(postId);
+      if (isLiked) {
+        await postRef.update({
+          'likedBy': FieldValue.arrayUnion([userId]),
+          'likesCount': FieldValue.increment(1),
+        });
+      } else {
+        await postRef.update({
+          'likedBy': FieldValue.arrayRemove([userId]),
+          'likesCount': FieldValue.increment(-1),
+        });
+      }
+    } catch (e) {
+      // Non-fatal if offline
+    }
+  }
+
+  /// Add comment to posts/{postId}/comments/{commentId} subcollection & increment commentsCount
+  Future<void> addComment(String postId, UCommentModel comment) async {
+    try {
+      final postRef = _db.collection('posts').doc(postId);
+      final commentRef = postRef.collection('comments').doc(comment.id);
+
+      final batch = _db.batch();
+      batch.set(commentRef, comment.toJson());
+      batch.update(postRef, {'commentsCount': FieldValue.increment(1)});
+
+      await batch.commit();
+    } catch (e) {
+      throw 'Failed to post comment: ${e.toString()}';
+    }
+  }
+
+  /// Stream comments for a given post in real-time
+  Stream<List<UCommentModel>> streamComments(String postId) {
+    return _db
+        .collection('posts')
+        .doc(postId)
+        .collection('comments')
+        .orderBy('createdAt', descending: false)
+        .snapshots()
+        .map((snapshot) => snapshot.docs
+            .map((doc) => UCommentModel.fromMap(doc.data(), doc.id))
+            .toList());
+  }
+
   /// Fetch all posts ordered by creation date descending
   Future<List<UPostModel>> fetchAllPosts() async {
     try {
@@ -109,5 +201,16 @@ class UPostRepository extends GetxController {
     } catch (e) {
       return [];
     }
+  }
+
+  /// Real-time Stream of all posts
+  Stream<List<UPostModel>> streamAllPosts() {
+    return _db
+        .collection('posts')
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snapshot) => snapshot.docs
+            .map((doc) => UPostModel.fromMap(doc.data(), doc.id))
+            .toList());
   }
 }

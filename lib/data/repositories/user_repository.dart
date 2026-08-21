@@ -13,6 +13,12 @@ class UUserModel {
   final String bio;
   final String profilePicUrl;
   final List<String> interests;
+  final List<String> following;
+  final List<String> followers;
+  final List<String> savedPosts;
+  final int postCount;
+  final int followersCount;
+  final int followingCount;
   final String createdAt;
 
   UUserModel({
@@ -26,6 +32,12 @@ class UUserModel {
     this.bio = '',
     this.profilePicUrl = '',
     this.interests = const [],
+    this.following = const [],
+    this.followers = const [],
+    this.savedPosts = const [],
+    this.postCount = 0,
+    this.followersCount = 0,
+    this.followingCount = 0,
     required this.createdAt,
   });
 
@@ -45,6 +57,12 @@ class UUserModel {
       'bio': bio,
       'profilePicUrl': profilePicUrl,
       'interests': interests,
+      'following': following,
+      'followers': followers,
+      'savedPosts': savedPosts,
+      'postCount': postCount,
+      'followersCount': followersCount,
+      'followingCount': followingCount,
       'createdAt': createdAt,
     };
   }
@@ -61,6 +79,12 @@ class UUserModel {
       bio: map['bio'] ?? '',
       profilePicUrl: map['profilePicUrl'] ?? '',
       interests: List<String>.from(map['interests'] ?? []),
+      following: List<String>.from(map['following'] ?? []),
+      followers: List<String>.from(map['followers'] ?? []),
+      savedPosts: List<String>.from(map['savedPosts'] ?? []),
+      postCount: map['postCount'] ?? 0,
+      followersCount: map['followersCount'] ?? (map['followers'] != null ? (map['followers'] as List).length : 0),
+      followingCount: map['followingCount'] ?? (map['following'] != null ? (map['following'] as List).length : 0),
       createdAt: map['createdAt'] ?? '',
     );
   }
@@ -109,6 +133,72 @@ class UUserRepository extends GetxController {
       return null;
     } catch (e) {
       return null;
+    }
+  }
+
+  /// Follow target user (atomic updates to following/followers arrays and counters)
+  Future<void> followUser(String currentUid, String targetUid) async {
+    try {
+      final batch = _db.batch();
+
+      final currentUserRef = _db.collection('users').doc(currentUid);
+      final targetUserRef = _db.collection('users').doc(targetUid);
+
+      batch.update(currentUserRef, {
+        'following': FieldValue.arrayUnion([targetUid]),
+        'followingCount': FieldValue.increment(1),
+      });
+
+      batch.update(targetUserRef, {
+        'followers': FieldValue.arrayUnion([currentUid]),
+        'followersCount': FieldValue.increment(1),
+      });
+
+      await batch.commit();
+    } catch (e) {
+      throw 'Failed to follow user: ${e.toString()}';
+    }
+  }
+
+  /// Unfollow target user (atomic updates to following/followers arrays and counters)
+  Future<void> unfollowUser(String currentUid, String targetUid) async {
+    try {
+      final batch = _db.batch();
+
+      final currentUserRef = _db.collection('users').doc(currentUid);
+      final targetUserRef = _db.collection('users').doc(targetUid);
+
+      batch.update(currentUserRef, {
+        'following': FieldValue.arrayRemove([targetUid]),
+        'followingCount': FieldValue.increment(-1),
+      });
+
+      batch.update(targetUserRef, {
+        'followers': FieldValue.arrayRemove([currentUid]),
+        'followersCount': FieldValue.increment(-1),
+      });
+
+      await batch.commit();
+    } catch (e) {
+      throw 'Failed to unfollow user: ${e.toString()}';
+    }
+  }
+
+  /// Toggle save post in user's savedPosts array
+  Future<void> toggleSavePost(String uid, String postId, bool isSaved) async {
+    try {
+      final userRef = _db.collection('users').doc(uid);
+      if (isSaved) {
+        await userRef.update({
+          'savedPosts': FieldValue.arrayUnion([postId]),
+        });
+      } else {
+        await userRef.update({
+          'savedPosts': FieldValue.arrayRemove([postId]),
+        });
+      }
+    } catch (e) {
+      // Non-fatal if offline
     }
   }
 

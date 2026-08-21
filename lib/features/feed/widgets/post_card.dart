@@ -1,9 +1,13 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import '../../../data/repositories/post_repository.dart';
+import '../../../data/repositories/user_repository.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
 import '../../../utils/popups/snackbars.dart';
+import '../../auth/controllers/user_controller.dart';
+import 'comment_modal_sheet.dart';
 
 class UPostData {
   final String id;
@@ -259,6 +263,8 @@ class _UPostCardState extends State<UPostCard> {
                     setState(() {
                       isLiked = !isLiked;
                     });
+                    final user = UserController.instance.user.value;
+                    UPostRepository.instance.toggleLikePost(post.id, user.id, isLiked);
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
@@ -294,10 +300,7 @@ class _UPostCardState extends State<UPostCard> {
                 // Comment Button
                 GestureDetector(
                   onTap: () {
-                    USnackbars.showSuccess(
-                      title: 'Comments',
-                      message: 'Comments sheet will open.',
-                    );
+                    UCommentModalSheet.show(context, post);
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
@@ -333,6 +336,8 @@ class _UPostCardState extends State<UPostCard> {
                     setState(() {
                       isSaved = !isSaved;
                     });
+                    final user = UserController.instance.user.value;
+                    UUserRepository.instance.toggleSavePost(user.id, post.id, isSaved);
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
