@@ -213,4 +213,43 @@ class UPostRepository extends GetxController {
             .map((doc) => UPostModel.fromMap(doc.data(), doc.id))
             .toList());
   }
+
+  /// Fetch user timeline posts where authorId == uid
+  Future<List<UPostModel>> fetchUserPosts(String uid) async {
+    try {
+      final snapshot = await _db
+          .collection('posts')
+          .where('authorId', isEqualTo: uid)
+          .get();
+
+      return snapshot.docs
+          .map((doc) => UPostModel.fromMap(doc.data(), doc.id))
+          .toList();
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /// Fetch saved posts matching a list of saved post IDs
+  Future<List<UPostModel>> fetchSavedPosts(List<String> postIds) async {
+    if (postIds.isEmpty) return [];
+    try {
+      final List<UPostModel> savedPosts = [];
+      // Firestore field 'FieldPath.documentId' in postIds (chunked by 10)
+      for (var i = 0; i < postIds.length; i += 10) {
+        final chunk = postIds.sublist(i, i + 10 > postIds.length ? postIds.length : i + 10);
+        final snapshot = await _db
+            .collection('posts')
+            .where(FieldPath.documentId, whereIn: chunk)
+            .get();
+
+        savedPosts.addAll(
+          snapshot.docs.map((doc) => UPostModel.fromMap(doc.data(), doc.id)),
+        );
+      }
+      return savedPosts;
+    } catch (e) {
+      return [];
+    }
+  }
 }

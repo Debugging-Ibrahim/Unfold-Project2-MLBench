@@ -92,7 +92,7 @@ class TimelineScreen extends StatelessWidget {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
-            await Future.delayed(const Duration(milliseconds: 800));
+            await controller.fetchUserTimeline();
           },
           color: UColors.brightSun,
           backgroundColor: UColors.surface,

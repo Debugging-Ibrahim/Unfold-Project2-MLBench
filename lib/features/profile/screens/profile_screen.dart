@@ -9,6 +9,7 @@ import '../../../utils/popups/snackbars.dart';
 import '../../auth/controllers/user_controller.dart';
 import '../../navigation/controllers/nav_controller.dart';
 import '../controllers/profile_controller.dart';
+import 'edit_profile_screen.dart';
 
 /// ProfileScreen: Glassmorphic Bento Grid & Creator Identity (Tab 4 of 4)
 class ProfileScreen extends StatelessWidget {
@@ -190,24 +191,27 @@ class ProfileScreen extends StatelessWidget {
 
                       const SizedBox(height: 18.0),
 
-                      // Stats Row (1.2k Posts, 48.5k Followers, 320 Following)
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
-                        decoration: BoxDecoration(
-                          color: UColors.background.withValues(alpha: 0.6),
-                          borderRadius: BorderRadius.circular(20.0),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            _buildStatColumn('1.2k', UTexts.postsLabel),
-                            _buildStatDivider(),
-                            _buildStatColumn('48.5k', UTexts.followers),
-                            _buildStatDivider(),
-                            _buildStatColumn('320', UTexts.following),
-                          ],
-                        ),
-                      ),
+                      // Dynamic Stats Row (Posts, Followers, Following)
+                      Obx(() {
+                        final u = UserController.instance.user.value;
+                        return Container(
+                          padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+                          decoration: BoxDecoration(
+                            color: UColors.background.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(20.0),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              _buildStatColumn('${u.postCount}', UTexts.postsLabel),
+                              _buildStatDivider(),
+                              _buildStatColumn('${u.followersCount}', UTexts.followers),
+                              _buildStatDivider(),
+                              _buildStatColumn('${u.followingCount}', UTexts.following),
+                            ],
+                          ),
+                        );
+                      }),
 
                       const SizedBox(height: 16.0),
 
@@ -216,12 +220,7 @@ class ProfileScreen extends StatelessWidget {
                         width: double.infinity,
                         height: 48.0,
                         child: ElevatedButton(
-                          onPressed: () {
-                            USnackbars.showSuccess(
-                              title: UTexts.editProfile,
-                              message: 'Edit profile editor will open.',
-                            );
-                          },
+                          onPressed: () => Get.to(() => const UEditProfileScreen()),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: UColors.brightSun,
                             foregroundColor: UColors.background,
