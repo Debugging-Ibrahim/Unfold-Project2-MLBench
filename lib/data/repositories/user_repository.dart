@@ -210,4 +210,52 @@ class UUserRepository extends GetxController {
       throw 'Failed to update profile field: ${e.toString()}';
     }
   }
+
+  /// Search users matching username query in Firestore
+  Future<List<UUserModel>> searchUsersByUsername(String query) async {
+    try {
+      final cleanQuery = query.trim().toLowerCase().replaceAll('@', '');
+      if (cleanQuery.isEmpty) return [];
+
+      final snapshot = await _db
+          .collection('users')
+          .where('username', isGreaterThanOrEqualTo: cleanQuery)
+          .where('username', isLessThanOrEqualTo: '$cleanQuery\uf8ff')
+          .limit(20)
+          .get();
+
+      return snapshot.docs
+          .map((doc) => UUserModel.fromMap(doc.data(), doc.id))
+          .toList();
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /// Fetch recommended users matching interests or fallback to top users
+  Future<List<UUserModel>> fetchRecommendedUsers(List<String> userInterests) async {
+    try {
+      if (userInterests.isNotEmpty) {
+        final snapshot = await _db
+            .collection('users')
+            .where('interests', arrayContainsAny: userInterests)
+            .limit(20)
+            .get();
+
+        if (snapshot.docs.isNotEmpty) {
+          return snapshot.docs
+              .map((doc) => UUserModel.fromMap(doc.data(), doc.id))
+              .toList();
+        }
+      }
+
+      // Fallback: fetch all users
+      final snapshot = await _db.collection('users').limit(20).get();
+      return snapshot.docs
+          .map((doc) => UUserModel.fromMap(doc.data(), doc.id))
+          .toList();
+    } catch (e) {
+      return [];
+    }
+  }
 }
