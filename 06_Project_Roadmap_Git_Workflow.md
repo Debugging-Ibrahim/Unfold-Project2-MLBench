@@ -58,10 +58,61 @@ Per your Project Manager's requirements, you must strictly follow this branching
 ### Protocol Rules:
 1. **Never work directly on `main`.**
 2. **`development`** is your integration branch where completed features live.
-3. **Feature branches** (e.g., `feature/auth`, `feature/post`, `feature/feed`, `feature/explore`, `feature/profile`) are created off `development`.
+3. **Feature branches** (e.g., `feature_auth`, `feature_post`, `feature_feed`, `feature_explore`, `feature_profile`) are created off `development`.
 4. **Push code daily** to GitHub on your feature branch.
 5. **Merge to `development`** once a feature is finished and verified, then **delete the feature branch**.
 6. **Merge `development` into `main`** on August 26 for final submission.
+
+---
+
+### 💡 Step-by-Step Lifecycle for Every New Feature
+
+Follow these exact terminal steps whenever you start, develop, and complete a new feature branch:
+
+#### Step 1: Start a New Feature Branch
+Always branch off the latest `development` branch:
+```bash
+# 1. Switch to development branch
+git checkout development
+
+# 2. Pull latest updates from GitHub
+git pull origin development
+
+# 3. Create and switch to your new feature branch
+git checkout -b feature_auth  # Replace with feature_post, feature_feed, etc.
+```
+
+#### Step 2: Work & Save Daily Progress
+As you code throughout the day, commit and push your work to GitHub on your feature branch:
+```bash
+# 1. Stage changes
+git add .
+
+# 2. Commit with descriptive message
+git commit -m "feat(auth): add Firebase Auth service and login logic"
+
+# 3. Push feature branch to GitHub (daily update)
+git push -u origin feature_auth
+```
+
+#### Step 3: Complete & Merge Feature into `development`
+When the feature is tested and 100% complete, merge it into `development` and clean up:
+```bash
+# 1. Switch back to development
+git checkout development
+
+# 2. Merge your completed feature branch
+git merge feature_auth
+
+# 3. Push updated development branch to GitHub
+git push origin development
+
+# 4. Delete the local feature branch
+git branch -d feature_auth
+
+# 5. Delete remote feature branch from GitHub (optional)
+git push origin --delete feature_auth
+```
 
 ---
 

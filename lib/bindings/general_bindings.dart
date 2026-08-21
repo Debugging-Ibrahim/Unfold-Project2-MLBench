@@ -1,0 +1,16 @@
+import 'package:get/get.dart';
+import '../data/repositories/authentication_repository.dart';
+import '../data/repositories/user_repository.dart';
+import '../features/auth/controllers/user_controller.dart';
+import '../features/navigation/controllers/nav_controller.dart';
+
+/// GeneralBindings: Dependency injection bindings initialized at app startup.
+class GeneralBindings extends Bindings {
+  @override
+  void dependencies() {
+    Get.put(UAuthenticationRepository(), permanent: true);
+    Get.put(UUserRepository(), permanent: true);
+    Get.put(UserController(), permanent: true);
+    Get.put(NavController(), permanent: true);
+  }
+}

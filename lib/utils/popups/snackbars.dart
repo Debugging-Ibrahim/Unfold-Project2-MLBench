@@ -154,4 +154,12 @@ class USnackbars {
       ),
     );
   }
+
+  /// Alias for showWarning / Info Snackbar
+  static void showInfo({
+    String title = 'Information',
+    required String message,
+  }) {
+    showWarning(title: title, message: message);
+  }
 }

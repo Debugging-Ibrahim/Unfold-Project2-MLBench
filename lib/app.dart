@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'bindings/general_bindings.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
 import 'utils/theme/theme.dart';
 
@@ -19,6 +20,7 @@ class App extends StatelessWidget {
       themeMode: ThemeMode.dark,
       theme: UAppTheme.darkTheme,
       darkTheme: UAppTheme.darkTheme,
+      initialBinding: GeneralBindings(),
       home: const OnboardingScreen(),
     );
   }

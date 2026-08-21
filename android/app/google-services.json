@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "175236963565",
+    "project_id": "unfold-7247e",
+    "storage_bucket": "unfold-7247e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:175236963565:android:195dbee56e58b0f7ba40e4",
+        "android_client_info": {
+          "package_name": "com.example.unfold"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDGExjvwkVvSeuh8MttYyXsjY1u3NwYHSs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -5,6 +5,8 @@ import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
 import '../../../utils/constants/text_strings.dart';
 import '../../../utils/popups/snackbars.dart';
+import '../../auth/controllers/user_controller.dart';
+import '../../navigation/controllers/nav_controller.dart';
 import '../controllers/profile_controller.dart';
 
 /// ProfileScreen: Glassmorphic Bento Grid & Creator Identity (Tab 4 of 4)
@@ -45,6 +47,7 @@ class ProfileScreen extends StatelessWidget {
           color: UColors.brightSun,
           backgroundColor: UColors.surface,
           child: SingleChildScrollView(
+            controller: Get.find<NavController>().tabScrollControllers[3],
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
             padding: const EdgeInsets.only(
               top: 12.0,
@@ -157,45 +160,48 @@ class ProfileScreen extends StatelessWidget {
 
                       const SizedBox(height: 14.0),
 
-                      // User Name & Handle
+                      // User Name & Handle (Dynamic from UserController)
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              UTexts.profileName,
-                              style: textTheme.displaySmall ?? const TextStyle(
-                                fontFamily: 'Boldonse',
-                                fontSize: 26.0,
-                                fontWeight: FontWeight.normal,
-                                color: UColors.softWhite,
-                                letterSpacing: 0.5,
+                        child: Obx(() {
+                          final user = UserController.instance.user.value;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                user.fullName.isNotEmpty ? user.fullName : user.username,
+                                style: textTheme.displaySmall ?? const TextStyle(
+                                  fontFamily: 'Boldonse',
+                                  fontSize: 26.0,
+                                  fontWeight: FontWeight.normal,
+                                  color: UColors.softWhite,
+                                  letterSpacing: 0.5,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 2.0),
-                            Text(
-                              UTexts.profileHandle,
-                              style: textTheme.titleSmall?.copyWith(color: UColors.brightSun) ?? const TextStyle(
-                                fontFamily: 'Manrope',
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w600,
-                                color: UColors.brightSun,
+                              const SizedBox(height: 2.0),
+                              Text(
+                                user.handle,
+                                style: textTheme.titleSmall?.copyWith(color: UColors.brightSun) ?? const TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: UColors.brightSun,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 10.0),
-                            Text(
-                              UTexts.profileBio,
-                              style: textTheme.bodyMedium ?? TextStyle(
-                                fontFamily: 'Manrope',
-                                fontSize: 13.0,
-                                fontWeight: FontWeight.w400,
-                                color: UColors.coolGray.withValues(alpha: 0.9),
-                                height: 1.35,
+                              const SizedBox(height: 10.0),
+                              Text(
+                                user.bio.isNotEmpty ? user.bio : UTexts.profileBio,
+                                style: textTheme.bodyMedium ?? TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 13.0,
+                                  fontWeight: FontWeight.w400,
+                                  color: UColors.coolGray.withValues(alpha: 0.9),
+                                  height: 1.35,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          );
+                        }),
                       ),
 
                       const SizedBox(height: 18.0),

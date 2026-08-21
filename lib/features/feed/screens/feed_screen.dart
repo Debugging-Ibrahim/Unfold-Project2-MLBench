@@ -120,6 +120,7 @@ class FeedScreen extends StatelessWidget {
           color: UColors.brightSun,
           backgroundColor: UColors.surface,
           child: SingleChildScrollView(
+            controller: navController.tabScrollControllers[0],
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
             padding: const EdgeInsets.only(
               top: 12.0,

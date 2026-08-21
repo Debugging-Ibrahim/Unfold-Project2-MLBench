@@ -4,6 +4,7 @@ import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
 import '../../../utils/constants/text_strings.dart';
+import '../../navigation/controllers/nav_controller.dart';
 import '../controllers/timeline_controller.dart';
 
 class UTimelineEvent {
@@ -96,6 +97,7 @@ class TimelineScreen extends StatelessWidget {
           color: UColors.brightSun,
           backgroundColor: UColors.surface,
           child: SingleChildScrollView(
+            controller: Get.find<NavController>().tabScrollControllers[2],
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
             padding: const EdgeInsets.only(
               top: 12.0,

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/text_strings.dart';
 import '../../../utils/popups/snackbars.dart';
+import '../../auth/controllers/user_controller.dart';
 
 /// UFeedHeader: Header widget matching reference mockup Image 1.
 /// Features greeting, Boldonse "YOUR SOCIAL SPACE" headline, notification bell with unread dot, and messaging button.
@@ -21,26 +23,34 @@ class UFeedHeader extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Left: Greeting "Hello, Sarah 👋"
-            RichText(
-              text: TextSpan(
-                style: textTheme.bodyLarge ?? const TextStyle(
-                  fontFamily: 'Manrope',
-                  fontSize: 15.0,
-                  color: UColors.softWhite,
-                ),
-                children: const [
-                  TextSpan(text: UTexts.helloGreeting),
-                  TextSpan(
-                    text: UTexts.sarahName,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: UColors.softWhite,
+            // Left: Dynamic Greeting "Hello, [User] 👋"
+            Obx(() {
+              final currentUser = UserController.instance.user.value;
+              final displayName = currentUser.firstName.isNotEmpty
+                  ? currentUser.firstName
+                  : currentUser.username;
+
+              return RichText(
+                text: TextSpan(
+                  style: textTheme.bodyLarge ??
+                      const TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: 15.0,
+                        color: UColors.softWhite,
+                      ),
+                  children: [
+                    const TextSpan(text: UTexts.helloGreeting),
+                    TextSpan(
+                      text: '$displayName 👋',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: UColors.softWhite,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
+                  ],
+                ),
+              );
+            }),
 
             // Right: Notification Bell & Messaging Icon Buttons
             Row(
