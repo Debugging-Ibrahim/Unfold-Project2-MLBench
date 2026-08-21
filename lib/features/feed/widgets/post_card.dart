@@ -166,8 +166,8 @@ class _UPostCardState extends State<UPostCard> {
             borderRadius: BorderRadius.circular(16.0),
             child: AspectRatio(
               aspectRatio: 1.0,
-              child: post.postImage.startsWith('assets/')
-                  ? Image.asset(
+              child: post.postImage.startsWith('http://') || post.postImage.startsWith('https://')
+                  ? Image.network(
                       post.postImage,
                       fit: BoxFit.cover,
                       gaplessPlayback: true,
@@ -184,23 +184,41 @@ class _UPostCardState extends State<UPostCard> {
                         );
                       },
                     )
-                  : Image.file(
-                      File(post.postImage),
-                      fit: BoxFit.cover,
-                      gaplessPlayback: true,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          color: UColors.background,
-                          child: const Center(
-                            child: Icon(
-                              Iconsax.image,
-                              color: UColors.coolGray,
-                              size: 40,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                  : post.postImage.startsWith('assets/')
+                      ? Image.asset(
+                          post.postImage,
+                          fit: BoxFit.cover,
+                          gaplessPlayback: true,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: UColors.background,
+                              child: const Center(
+                                child: Icon(
+                                  Iconsax.image,
+                                  color: UColors.coolGray,
+                                  size: 40,
+                                ),
+                              ),
+                            );
+                          },
+                        )
+                      : Image.file(
+                          File(post.postImage),
+                          fit: BoxFit.cover,
+                          gaplessPlayback: true,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: UColors.background,
+                              child: const Center(
+                                child: Icon(
+                                  Iconsax.image,
+                                  color: UColors.coolGray,
+                                  size: 40,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
             ),
           ),
 

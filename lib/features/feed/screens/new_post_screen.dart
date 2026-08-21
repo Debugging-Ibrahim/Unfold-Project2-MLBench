@@ -3,14 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../common/widgets/user_avatar.dart';
+import '../../../data/repositories/post_repository.dart';
+import '../../../data/repositories/storage_repository.dart';
 import '../../../utils/constants/colors.dart';
-import '../../../utils/constants/image_strings.dart';
 import '../../../utils/constants/text_strings.dart';
 import '../../../utils/popups/snackbars.dart';
+import '../../auth/controllers/user_controller.dart';
 import '../controllers/feed_controller.dart';
 import '../widgets/post_card.dart';
 
-/// UNewPostScreen: Full modal composer for picking gallery photos and publishing new posts.
+/// UNewPostScreen: Full modal composer for picking photos (Gallery or Camera), uploading to Firebase Storage, and publishing Firestore posts.
 class UNewPostScreen extends StatefulWidget {
   const UNewPostScreen({super.key});
 
@@ -24,6 +27,7 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
   final ImagePicker _picker = ImagePicker();
 
   String? _selectedImagePath;
+  bool _isPublishing = false;
 
   @override
   void dispose() {
@@ -31,10 +35,121 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
     super.dispose();
   }
 
-  Future<void> _pickImageFromGallery() async {
+  /// Show Bottom Sheet to select Camera or Gallery
+  void _showImageSourcePicker() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: UColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.0)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Container(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40.0,
+                  height: 4.0,
+                  decoration: BoxDecoration(
+                    color: UColors.coolGray.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(2.0),
+                  ),
+                ),
+                const SizedBox(height: 16.0),
+                const Text(
+                  'Select Photo Source',
+                  style: TextStyle(
+                    fontFamily: 'Boldonse',
+                    fontSize: 18.0,
+                    color: UColors.softWhite,
+                  ),
+                ),
+                const SizedBox(height: 20.0),
+                Row(
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          Get.back();
+                          _pickImage(ImageSource.camera);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 16.0),
+                          decoration: BoxDecoration(
+                            color: UColors.background,
+                            borderRadius: BorderRadius.circular(16.0),
+                            border: Border.all(
+                              color: UColors.brightSun.withValues(alpha: 0.4),
+                            ),
+                          ),
+                          child: const Column(
+                            children: [
+                              Icon(Iconsax.camera, color: UColors.brightSun, size: 28.0),
+                              SizedBox(height: 8.0),
+                              Text(
+                                'Camera',
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontWeight: FontWeight.w700,
+                                  color: UColors.softWhite,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16.0),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          Get.back();
+                          _pickImage(ImageSource.gallery);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 16.0),
+                          decoration: BoxDecoration(
+                            color: UColors.background,
+                            borderRadius: BorderRadius.circular(16.0),
+                            border: Border.all(
+                              color: UColors.brightSun.withValues(alpha: 0.4),
+                            ),
+                          ),
+                          child: const Column(
+                            children: [
+                              Icon(Iconsax.gallery, color: UColors.brightSun, size: 28.0),
+                              SizedBox(height: 8.0),
+                              Text(
+                                'Gallery',
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontWeight: FontWeight.w700,
+                                  color: UColors.softWhite,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Pick image from chosen source (Camera or Gallery)
+  Future<void> _pickImage(ImageSource source) async {
     try {
       final XFile? image = await _picker.pickImage(
-        source: ImageSource.gallery,
+        source: source,
         imageQuality: 85,
       );
 
@@ -45,17 +160,18 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
       }
     } catch (e) {
       USnackbars.showError(
-        title: 'Gallery Access Error',
-        message: 'Could not access device gallery. Please try again.',
+        title: 'Image Access Error',
+        message: 'Could not access image. Please check app permissions.',
       );
     }
   }
 
-  void _publishPost() {
+  /// Upload photo to Firebase Storage & Create Firestore Post Document
+  Future<void> _publishPost() async {
     if (_selectedImagePath == null) {
       USnackbars.showError(
         title: 'No Photo Selected',
-        message: 'Please pick a photo from your gallery to post.',
+        message: 'Please pick a photo from gallery or camera to post.',
       );
       return;
     }
@@ -69,29 +185,81 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
       return;
     }
 
-    final newPost = UPostData(
-      id: 'post_${DateTime.now().millisecondsSinceEpoch}',
-      userName: 'Mira Davis',
-      userHandle: '@mira_davis',
-      userAvatar: UImages.onBoardingOrbitHub,
-      timeAgo: 'Just now',
-      postImage: _selectedImagePath!,
-      caption: captionText,
-      likesCount: '1',
-      commentsCount: '0',
-      initialIsLiked: true,
-      initialIsSaved: false,
-    );
+    setState(() {
+      _isPublishing = true;
+    });
 
-    // Save & Prepend to Feed
-    controller.addCustomPost(newPost);
+    try {
+      final user = UserController.instance.user.value;
+      final imageFile = File(_selectedImagePath!);
+      final postId = 'post_${DateTime.now().millisecondsSinceEpoch}';
 
-    Get.back();
+      // 1. Upload Image to Firebase Storage: /posts/{uid}/{timestamp}.jpg
+      String imageUrl = _selectedImagePath!;
+      try {
+        imageUrl = await UStorageRepository.instance.uploadPostImage(user.id, imageFile);
+      } catch (e) {
+        // Fallback to local image path if offline/testing
+      }
 
-    USnackbars.showSuccess(
-      title: UTexts.postSuccessTitle,
-      message: UTexts.postSuccessMessage,
-    );
+      // 2. Create Firestore Post Document
+      final postModel = UPostModel(
+        id: postId,
+        authorId: user.id,
+        authorName: user.fullName.isNotEmpty ? user.fullName : user.username,
+        authorHandle: user.handle,
+        authorAvatar: user.profilePicUrl,
+        imageUrl: imageUrl,
+        caption: captionText,
+        createdAt: DateTime.now().toIso8601String(),
+        likesCount: 0,
+        commentsCount: 0,
+        likedBy: [],
+        savedBy: [],
+      );
+
+      try {
+        await UPostRepository.instance.createPost(postModel);
+      } catch (e) {
+        // Firestore fallback
+      }
+
+      // 3. Prepend to Local Feed
+      final newPostData = UPostData(
+        id: postId,
+        userName: postModel.authorName,
+        userHandle: postModel.authorHandle,
+        userAvatar: postModel.authorAvatar,
+        timeAgo: 'Just now',
+        postImage: _selectedImagePath!,
+        caption: captionText,
+        likesCount: '0',
+        commentsCount: '0',
+        initialIsLiked: false,
+        initialIsSaved: false,
+      );
+
+      controller.addCustomPost(newPostData);
+
+      setState(() {
+        _isPublishing = false;
+      });
+
+      Get.back();
+
+      USnackbars.showSuccess(
+        title: UTexts.postSuccessTitle,
+        message: UTexts.postSuccessMessage,
+      );
+    } catch (e) {
+      setState(() {
+        _isPublishing = false;
+      });
+      USnackbars.showError(
+        title: 'Publish Error',
+        message: e.toString(),
+      );
+    }
   }
 
   @override
@@ -135,7 +303,7 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
 
                   // Publish Pill Button
                   GestureDetector(
-                    onTap: _publishPost,
+                    onTap: _isPublishing ? null : _publishPost,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 8.0),
                       decoration: BoxDecoration(
@@ -149,18 +317,27 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
                           ),
                         ],
                       ),
-                      child: Text(
-                        UTexts.publishPost,
-                        style: textTheme.labelLarge?.copyWith(
-                          color: UColors.background,
-                          fontWeight: FontWeight.w800,
-                        ) ?? const TextStyle(
-                          fontFamily: 'Manrope',
-                          fontSize: 14.0,
-                          fontWeight: FontWeight.w800,
-                          color: UColors.background,
-                        ),
-                      ),
+                      child: _isPublishing
+                          ? const SizedBox(
+                              width: 18.0,
+                              height: 18.0,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: UColors.background,
+                              ),
+                            )
+                          : Text(
+                              UTexts.publishPost,
+                              style: textTheme.labelLarge?.copyWith(
+                                color: UColors.background,
+                                fontWeight: FontWeight.w800,
+                              ) ?? const TextStyle(
+                                fontFamily: 'Manrope',
+                                fontSize: 14.0,
+                                fontWeight: FontWeight.w800,
+                                color: UColors.background,
+                              ),
+                            ),
                     ),
                   ),
                 ],
@@ -177,58 +354,48 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Creator Info Header Row
-                    Row(
-                      children: [
-                        Container(
-                          width: 46.0,
-                          height: 46.0,
-                          padding: const EdgeInsets.all(2.0),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: UColors.brightSun,
-                              width: 2.0,
-                            ),
+                    // Dynamic Creator Info Header Row
+                    Obx(() {
+                      final user = UserController.instance.user.value;
+                      return Row(
+                        children: [
+                          UUserAvatar(
+                            imagePath: user.profilePicUrl,
+                            size: 46.0,
+                            borderWidth: 2.0,
+                            borderColor: UColors.brightSun,
                           ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(23.0),
-                            child: Image.asset(
-                              UImages.onBoardingOrbitHub,
-                              fit: BoxFit.cover,
-                            ),
+                          const SizedBox(width: 12.0),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                user.fullName.isNotEmpty ? user.fullName : user.username,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: UColors.softWhite,
+                                ) ?? const TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 15.0,
+                                  fontWeight: FontWeight.w700,
+                                  color: UColors.softWhite,
+                                ),
+                              ),
+                              Text(
+                                user.handle,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: UColors.coolGray,
+                                ) ?? const TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 12.0,
+                                  color: UColors.coolGray,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(width: 12.0),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              UTexts.profileName,
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: UColors.softWhite,
-                              ) ?? const TextStyle(
-                                fontFamily: 'Manrope',
-                                fontSize: 15.0,
-                                fontWeight: FontWeight.w700,
-                                color: UColors.softWhite,
-                              ),
-                            ),
-                            Text(
-                              UTexts.profileHandle,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: UColors.coolGray,
-                              ) ?? const TextStyle(
-                                fontFamily: 'Manrope',
-                                fontSize: 12.0,
-                                color: UColors.coolGray,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                        ],
+                      );
+                    }),
 
                     const SizedBox(height: 20.0),
 
@@ -265,7 +432,7 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
 
                     const SizedBox(height: 24.0),
 
-                    // Gallery Photo Selection Card Target
+                    // Gallery / Camera Photo Selection Card Target
                     Text(
                       'PHOTO ATTACHMENT',
                       style: textTheme.labelMedium?.copyWith(
@@ -284,7 +451,7 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
 
                     if (_selectedImagePath == null)
                       GestureDetector(
-                        onTap: _pickImageFromGallery,
+                        onTap: _showImageSourcePicker,
                         child: Container(
                           width: double.infinity,
                           height: 180.0,
@@ -314,7 +481,7 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
                               ),
                               const SizedBox(height: 12.0),
                               const Text(
-                                'Choose Photo from Gallery',
+                                'Select Photo (Camera or Gallery)',
                                 style: TextStyle(
                                   fontFamily: 'Manrope',
                                   fontSize: 15.0,
@@ -324,7 +491,7 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
                               ),
                               const SizedBox(height: 4.0),
                               Text(
-                                'Tap to select an image from your device storage',
+                                'Tap to choose an image source',
                                 style: TextStyle(
                                   fontFamily: 'Manrope',
                                   fontSize: 12.0,
@@ -355,7 +522,7 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
                             top: 14.0,
                             right: 14.0,
                             child: GestureDetector(
-                              onTap: _pickImageFromGallery,
+                              onTap: _showImageSourcePicker,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
                                 decoration: BoxDecoration(

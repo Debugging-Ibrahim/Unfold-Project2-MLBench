@@ -1,9 +1,10 @@
 import 'package:get/get.dart';
+import '../../../data/repositories/post_repository.dart';
 import '../../../utils/local_storage/storage_utillity.dart';
 import '../screens/feed_screen.dart';
 import '../widgets/post_card.dart';
 
-/// FeedController: GetX controller managing UI state & local post storage for the Feed screen.
+/// FeedController: GetX controller managing UI state, Firestore sync & local post storage for the Feed screen.
 class FeedController extends GetxController {
   static FeedController get instance => Get.find();
 
@@ -20,8 +21,31 @@ class FeedController extends GetxController {
     loadPosts();
   }
 
-  /// Load posts: merges local stored custom posts with default seeded posts
-  void loadPosts() {
+  /// Load posts: fetches Firestore posts, merges with local custom posts and seeded posts
+  Future<void> loadPosts() async {
+    List<UPostData> firestorePosts = [];
+
+    try {
+      final livePosts = await UPostRepository.instance.fetchAllPosts();
+      firestorePosts = livePosts.map((p) {
+        return UPostData(
+          id: p.id,
+          userName: p.authorName,
+          userHandle: p.authorHandle,
+          userAvatar: p.authorAvatar,
+          timeAgo: 'Just now',
+          postImage: p.imageUrl,
+          caption: p.caption,
+          likesCount: p.likesCount.toString(),
+          commentsCount: p.commentsCount.toString(),
+          initialIsLiked: false,
+          initialIsSaved: false,
+        );
+      }).toList();
+    } catch (e) {
+      // Fallback if offline
+    }
+
     final List<dynamic>? rawCustomPosts =
         ULocalStorage.instance().readData<List<dynamic>>('user_custom_posts');
 
@@ -46,7 +70,19 @@ class FeedController extends GetxController {
       }).toList();
     }
 
-    postsList.assignAll([...customPosts, ...FeedScreen.seededPosts]);
+    // Merge uniquely by post id
+    final Map<String, UPostData> combined = {};
+    for (var p in firestorePosts) {
+      combined[p.id] = p;
+    }
+    for (var p in customPosts) {
+      combined[p.id] = p;
+    }
+    for (var p in FeedScreen.seededPosts) {
+      combined[p.id] = p;
+    }
+
+    postsList.assignAll(combined.values.toList());
   }
 
   /// Prepend a newly published custom post and persist to ULocalStorage
@@ -79,8 +115,7 @@ class FeedController extends GetxController {
   /// Refresh Feed stream handler
   Future<void> refreshFeed() async {
     isLoading.value = true;
-    await Future.delayed(const Duration(milliseconds: 900));
-    loadPosts();
+    await loadPosts();
     isLoading.value = false;
   }
 }

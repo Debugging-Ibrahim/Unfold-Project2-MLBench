@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
+import '../../../common/widgets/user_avatar.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
 import '../../../utils/constants/text_strings.dart';
+import '../../auth/controllers/user_controller.dart';
 import '../screens/new_post_screen.dart';
 import 'story_view_modal.dart';
 
@@ -183,54 +184,54 @@ class UStoryAvatarRow extends StatelessWidget {
                   child: Column(
                     children: [
                       // Enlarged Circular Avatar Container (~84px)
-                      Container(
-                        width: 84.0,
-                        height: 84.0,
-                        padding: EdgeInsets.all(story.hasUnseenStory ? 3.5 : 0.0),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: story.hasUnseenStory
-                              ? Border.all(
-                                  color: UColors.brightSun, // Bright Sun yellow story ring
-                                  width: 3.0,
-                                )
-                              : Border.all(
-                                  color: UColors.surfaceElevated.withValues(alpha: 0.5),
-                                  width: 1.8,
-                                ),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(42.0),
-                          child: Image.asset(
-                            story.imagePath,
-                            fit: BoxFit.cover,
-                            gaplessPlayback: true,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                color: UColors.surface,
-                                child: const Icon(
-                                  Iconsax.user,
-                                  color: UColors.coolGray,
-                                  size: 36,
-                                ),
+                      index == 0
+                          ? Obx(() {
+                              final user = UserController.instance.user.value;
+                              return UUserAvatar(
+                                imagePath: user.profilePicUrl,
+                                size: 84.0,
+                                borderWidth: story.hasUnseenStory ? 3.0 : 1.8,
+                                borderColor: story.hasUnseenStory
+                                    ? UColors.brightSun
+                                    : UColors.surfaceElevated.withValues(alpha: 0.5),
+                                showBorder: true,
                               );
-                            },
-                          ),
-                        ),
-                      ),
+                            })
+                          : UUserAvatar(
+                              imagePath: story.imagePath,
+                              size: 84.0,
+                              borderWidth: story.hasUnseenStory ? 3.0 : 1.8,
+                              borderColor: story.hasUnseenStory
+                                  ? UColors.brightSun
+                                  : UColors.surfaceElevated.withValues(alpha: 0.5),
+                              showBorder: true,
+                            ),
 
                       const SizedBox(height: 8.0),
 
                       // Avatar Name Label
-                      Text(
-                        story.name,
-                        style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontSize: 12.5,
-                          fontWeight: story.id == 'you' ? FontWeight.w700 : FontWeight.w500,
-                          color: UColors.softWhite,
-                        ),
-                      ),
+                      index == 0
+                          ? Obx(() {
+                              final user = UserController.instance.user.value;
+                              return Text(
+                                user.firstName.isNotEmpty ? user.firstName : 'You',
+                                style: textTheme.bodySmall?.copyWith(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 12.0,
+                                  fontWeight: FontWeight.w600,
+                                  color: UColors.softWhite,
+                                ),
+                              );
+                            })
+                          : Text(
+                              story.name,
+                              style: textTheme.bodySmall?.copyWith(
+                                fontFamily: 'Manrope',
+                                fontSize: 12.0,
+                                fontWeight: FontWeight.w600,
+                                color: story.hasUnseenStory ? UColors.softWhite : UColors.coolGray,
+                              ),
+                            ),
                     ],
                   ),
                 ),

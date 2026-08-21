@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
+import '../../../common/widgets/user_avatar.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
 import '../../../utils/constants/text_strings.dart';
@@ -79,33 +80,16 @@ class ProfileScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Enlarged Profile Photo with Bright Sun Ring (88px)
-                          Container(
-                            width: 88.0,
-                            height: 88.0,
-                            padding: const EdgeInsets.all(3.0),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: UColors.brightSun,
-                                width: 3.0,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: UColors.brightSun.withValues(alpha: 0.3),
-                                  blurRadius: 14.0,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(44.0),
-                              child: Image.asset(
-                                UImages.onBoardingOrbitAvatar1,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                          ),
+                          // Dynamic Profile Photo with Bright Sun Ring (88px)
+                          Obx(() {
+                            final profilePic = UserController.instance.user.value.profilePicUrl;
+                            return UUserAvatar(
+                              imagePath: profilePic,
+                              size: 88.0,
+                              borderWidth: 3.0,
+                              borderColor: UColors.brightSun,
+                            );
+                          }),
 
                           // Top-Right Quick Action Icons (Share, Settings)
                           Row(
