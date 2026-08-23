@@ -277,13 +277,35 @@ class _UStoryViewModalState extends State<UStoryViewModal> with TickerProviderSt
                                   ),
                                 ),
                               ),
-                            ],
-                          );
-                        },
+                              ],
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+
+                  // ── Pause Indicator (center icon, shows on long-press) ──
+                  if (_isLongPressing)
+                    Center(
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 150),
+                        opacity: _isLongPressing ? 1.0 : 0.0,
+                        child: Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.55),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.pause_rounded,
+                            color: Colors.white,
+                            size: 38,
+                          ),
+                        ),
                       ),
-                    );
-                  },
-                ),
+                    ),
 
                 // ── 2. Positioned Top Header (Progress Indicators & User Profile) ──
                 Positioned(
