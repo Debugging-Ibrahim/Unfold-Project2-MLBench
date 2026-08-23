@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../common/widgets/user_avatar.dart';
+import '../../../data/repositories/post_repository.dart';
 import '../../../utils/constants/colors.dart';
-import '../../../utils/constants/image_strings.dart';
 import '../../../utils/constants/text_strings.dart';
 import '../../auth/controllers/user_controller.dart';
 import '../../navigation/controllers/nav_controller.dart';
@@ -14,25 +14,6 @@ import 'manage_profile_screen.dart';
 /// ProfileScreen: Glassmorphic Bento Grid & Creator Identity (Tab 4 of 4)
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
-
-  static const List<String> userPosts = [
-    UImages.feedAdrian,
-    UImages.feedBlazearth,
-    UImages.onBoardingCollageFeatured,
-    UImages.feedEthangorosti,
-    UImages.onBoardingCollage1,
-    UImages.feedLonny,
-    UImages.onBoardingCollage2,
-    UImages.feedReborn,
-    UImages.onBoardingCollage3,
-  ];
-
-  static const List<String> savedPosts = [
-    UImages.feedAloha,
-    UImages.feedArtem,
-    UImages.onBoardingCollage5,
-    UImages.onBoardingCollage6,
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -341,69 +322,118 @@ class ProfileScreen extends StatelessWidget {
 
               const SizedBox(height: 16.0),
 
-              // ── 4. 3-Column Photo Grid ──
+              // ── 4. Live Firestore Photo Grid ──
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
                 child: Obx(() {
-                  final list = controller.selectedTab.value == 0 ? userPosts : savedPosts;
+                  final uid = UserController.instance.user.value.id;
+                  final tab = controller.selectedTab.value;
 
-                  return GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      crossAxisSpacing: 8.0,
-                      mainAxisSpacing: 8.0,
-                      childAspectRatio: 1.0,
-                    ),
-                    itemCount: list.length,
-                    itemBuilder: (context, index) {
-                      final imgPath = list[index];
-
-                      return ClipRRect(
-                        borderRadius: BorderRadius.circular(14.0),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            Image.asset(
-                              imgPath,
-                              fit: BoxFit.cover,
-                            ),
-                            Positioned(
-                              bottom: 6.0,
-                              right: 6.0,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.65),
-                                  borderRadius: BorderRadius.circular(8.0),
+                  if (tab == 0) {
+                    // ── Posts Tab: Real-time Firestore stream ──
+                    return StreamBuilder<List<UPostModel>>(
+                      stream: UPostRepository.instance.streamUserPosts(uid),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const Center(child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 40),
+                            child: CircularProgressIndicator(color: UColors.brightSun),
+                          ));
+                        }
+                        final posts = snapshot.data ?? [];
+                        if (posts.isEmpty) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 40),
+                            child: Center(child: Column(
+                              children: [
+                                const Icon(Iconsax.gallery, color: UColors.coolGray, size: 44),
+                                const SizedBox(height: 12),
+                                const Text('No posts yet', style: TextStyle(fontFamily: 'Manrope', color: UColors.softWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                                const SizedBox(height: 4),
+                                Text('Share your first moment!', style: TextStyle(fontFamily: 'Manrope', color: UColors.coolGray.withValues(alpha: 0.7), fontSize: 13)),
+                              ],
+                            )),
+                          );
+                        }
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3, crossAxisSpacing: 8.0, mainAxisSpacing: 8.0, childAspectRatio: 1.0,
+                          ),
+                          itemCount: posts.length,
+                          itemBuilder: (context, index) {
+                            final post = posts[index];
+                            return ClipRRect(
+                              borderRadius: BorderRadius.circular(14.0),
+                              child: Stack(fit: StackFit.expand, children: [
+                                Image.network(post.imageUrl, fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Container(color: UColors.surface, child: const Icon(Iconsax.gallery, color: UColors.coolGray)),
                                 ),
-                                child: const Row(
-                                  children: [
-                                    Icon(
-                                      Iconsax.heart5,
-                                      size: 10.0,
-                                      color: UColors.warmCoral,
-                                    ),
-                                    SizedBox(width: 3.0),
-                                    Text(
-                                      '1.4k',
-                                      style: TextStyle(
-                                        fontFamily: 'Manrope',
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: UColors.softWhite,
-                                      ),
-                                    ),
-                                  ],
+                                Positioned(bottom: 6, right: 6,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.65), borderRadius: BorderRadius.circular(8)),
+                                    child: Row(children: [
+                                      const Icon(Iconsax.heart5, size: 10, color: UColors.warmCoral),
+                                      const SizedBox(width: 3),
+                                      Text('${post.likesCount}', style: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, fontWeight: FontWeight.w600, color: UColors.softWhite)),
+                                    ]),
+                                  ),
                                 ),
+                              ]),
+                            );
+                          },
+                        );
+                      },
+                    );
+                  } else {
+                    // ── Saved Tab: Fetch by saved post IDs ──
+                    final savedIds = UserController.instance.user.value.savedPosts;
+                    return FutureBuilder<List<UPostModel>>(
+                      future: UPostRepository.instance.fetchSavedPosts(savedIds),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const Center(child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 40),
+                            child: CircularProgressIndicator(color: UColors.brightSun),
+                          ));
+                        }
+                        final saved = snapshot.data ?? [];
+                        if (saved.isEmpty) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 40),
+                            child: Center(child: Column(
+                              children: [
+                                const Icon(Iconsax.save_2, color: UColors.coolGray, size: 44),
+                                const SizedBox(height: 12),
+                                const Text('No saved posts', style: TextStyle(fontFamily: 'Manrope', color: UColors.softWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                                const SizedBox(height: 4),
+                                Text('Posts you save will appear here.', style: TextStyle(fontFamily: 'Manrope', color: UColors.coolGray.withValues(alpha: 0.7), fontSize: 13)),
+                              ],
+                            )),
+                          );
+                        }
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3, crossAxisSpacing: 8.0, mainAxisSpacing: 8.0, childAspectRatio: 1.0,
+                          ),
+                          itemCount: saved.length,
+                          itemBuilder: (context, index) {
+                            final post = saved[index];
+                            return ClipRRect(
+                              borderRadius: BorderRadius.circular(14.0),
+                              child: Image.network(post.imageUrl, fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(color: UColors.surface, child: const Icon(Iconsax.gallery, color: UColors.coolGray)),
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  );
+                            );
+                          },
+                        );
+                      },
+                    );
+                  }
                 }),
               ),
 

@@ -230,6 +230,18 @@ class UPostRepository extends GetxController {
     }
   }
 
+  /// Real-time stream of a specific user's posts
+  Stream<List<UPostModel>> streamUserPosts(String uid) {
+    return _db
+        .collection('posts')
+        .where('authorId', isEqualTo: uid)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snapshot) => snapshot.docs
+            .map((doc) => UPostModel.fromMap(doc.data(), doc.id))
+            .toList());
+  }
+
   /// Fetch saved posts matching a list of saved post IDs
   Future<List<UPostModel>> fetchSavedPosts(List<String> postIds) async {
     if (postIds.isEmpty) return [];
