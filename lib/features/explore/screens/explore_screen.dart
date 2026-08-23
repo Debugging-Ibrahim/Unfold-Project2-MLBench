@@ -10,6 +10,7 @@ import '../../../utils/constants/text_strings.dart';
 import '../../auth/controllers/user_controller.dart';
 import '../../navigation/controllers/nav_controller.dart';
 import '../controllers/explore_controller.dart';
+import 'public_profile_screen.dart';
 
 class UExploreItem {
   final String id;
@@ -192,21 +193,60 @@ class UExploreScreen extends StatelessWidget {
                               if (controller.searchQuery.value.isNotEmpty) {
                                 return IconButton(
                                   icon: const Icon(Icons.close, color: UColors.coolGray, size: 18),
-                                  onPressed: () {
-                                    controller.searchUsers('');
-                                  },
+                                  onPressed: () => controller.searchUsers(''),
                                 );
                               }
-                              return Container(
-                                margin: const EdgeInsets.all(6.0),
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: UColors.background,
-                                ),
-                                child: const Icon(
-                                  Iconsax.setting_5,
-                                  color: UColors.brightSun,
-                                  size: 16,
+                              // Filter icon — opens category picker bottom sheet
+                              return GestureDetector(
+                                onTap: () {
+                                  showModalBottomSheet(
+                                    context: context,
+                                    backgroundColor: UColors.surface,
+                                    useSafeArea: true,
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                                    ),
+                                    builder: (ctx) => Container(
+                                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: UColors.coolGray.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(2)))),
+                                          const SizedBox(height: 16),
+                                          const Text('Filter by Category', style: TextStyle(fontFamily: 'Manrope', fontSize: 18, fontWeight: FontWeight.w800, color: UColors.softWhite)),
+                                          const SizedBox(height: 16),
+                                          Wrap(
+                                            spacing: 10,
+                                            runSpacing: 10,
+                                            children: controller.categories.map((cat) {
+                                              return Obx(() {
+                                                final sel = controller.selectedCategory.value == cat;
+                                                return GestureDetector(
+                                                  onTap: () { controller.selectCategory(cat); Navigator.pop(ctx); },
+                                                  child: AnimatedContainer(
+                                                    duration: const Duration(milliseconds: 200),
+                                                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                                                    decoration: BoxDecoration(
+                                                      color: sel ? UColors.brightSun : UColors.background,
+                                                      borderRadius: BorderRadius.circular(20),
+                                                      border: sel ? null : Border.all(color: UColors.softWhite.withValues(alpha: 0.15)),
+                                                    ),
+                                                    child: Text(cat, style: TextStyle(fontFamily: 'Manrope', fontSize: 13, fontWeight: sel ? FontWeight.w700 : FontWeight.w500, color: sel ? UColors.background : UColors.softWhite)),
+                                                  ),
+                                                );
+                                              });
+                                            }).toList(),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Container(
+                                  margin: const EdgeInsets.all(6.0),
+                                  decoration: const BoxDecoration(shape: BoxShape.circle, color: UColors.background),
+                                  child: const Icon(Iconsax.setting_5, color: UColors.brightSun, size: 16),
                                 ),
                               );
                             }),
@@ -334,9 +374,14 @@ class UExploreScreen extends StatelessWidget {
                           crossAxisCount: 2,
                           mainAxisSpacing: 16.0,
                           crossAxisSpacing: 16.0,
-                          itemCount: exploreItems.length,
+                          itemCount: exploreItems
+                              .where((item) => controller.selectedCategory.value == 'All' || item.category == controller.selectedCategory.value)
+                              .length,
                           itemBuilder: (context, index) {
-                            final item = exploreItems[index];
+                            final filtered = exploreItems
+                                .where((item) => controller.selectedCategory.value == 'All' || item.category == controller.selectedCategory.value)
+                                .toList();
+                            final item = filtered[index];
 
                             return Container(
                               height: item.height,
@@ -430,131 +475,131 @@ class _UserSearchResultTile extends StatelessWidget {
       final currentUser = UserController.instance.user.value;
       final isFollowing = currentUser.following.contains(targetUser.id);
 
-      return Container(
-        padding: const EdgeInsets.all(14.0),
-        decoration: BoxDecoration(
-          color: UColors.surface,
-          borderRadius: BorderRadius.circular(20.0),
-        ),
-        child: Row(
-          children: [
-            UUserAvatar(
-              imagePath: targetUser.profilePicUrl,
-              size: 50.0,
-              borderWidth: 2.0,
-              borderColor: UColors.brightSun,
-            ),
-            const SizedBox(width: 14.0),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    targetUser.fullName.isNotEmpty ? targetUser.fullName : targetUser.username,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontFamily: 'Manrope',
-                      fontWeight: FontWeight.w700,
-                      color: UColors.softWhite,
-                    ),
-                  ),
-                  Text(
-                    targetUser.handle,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: UColors.brightSun,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (targetUser.bio.isNotEmpty) ...[
-                    const SizedBox(height: 4.0),
+      return GestureDetector(
+        onTap: () => Get.to(() => UPublicProfileScreen(user: targetUser)),
+        child: Container(
+          padding: const EdgeInsets.all(14.0),
+          decoration: BoxDecoration(
+            color: UColors.surface,
+            borderRadius: BorderRadius.circular(20.0),
+          ),
+          child: Row(
+            children: [
+              UUserAvatar(
+                imagePath: targetUser.profilePicUrl,
+                initials: targetUser.initials,
+                size: 50.0,
+                borderWidth: 2.0,
+                borderColor: UColors.brightSun,
+              ),
+              const SizedBox(width: 14.0),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      targetUser.bio,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: UColors.coolGray,
+                      targetUser.fullName.isNotEmpty ? targetUser.fullName : targetUser.username,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontFamily: 'Manrope',
+                        fontWeight: FontWeight.w700,
+                        color: UColors.softWhite,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
+                    Text(
+                      targetUser.handle,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: UColors.brightSun,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (targetUser.bio.isNotEmpty) ...[
+                      const SizedBox(height: 4.0),
+                      Text(
+                        targetUser.bio,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: UColors.coolGray,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ],
-                ],
-              ),
-            ),
-            const SizedBox(width: 10.0),
-
-            // Dynamic Follow / Unfollow Button
-            GestureDetector(
-              onTap: () async {
-                if (isFollowing) {
-                  await UUserRepository.instance.unfollowUser(currentUser.id, targetUser.id);
-                  final updatedFollowing = List<String>.from(currentUser.following)..remove(targetUser.id);
-                  UserController.instance.updateUserProfile(
-                    UUserModel(
-                      id: currentUser.id,
-                      username: currentUser.username,
-                      firstName: currentUser.firstName,
-                      lastName: currentUser.lastName,
-                      gender: currentUser.gender,
-                      dob: currentUser.dob,
-                      address: currentUser.address,
-                      bio: currentUser.bio,
-                      profilePicUrl: currentUser.profilePicUrl,
-                      interests: currentUser.interests,
-                      following: updatedFollowing,
-                      followers: currentUser.followers,
-                      savedPosts: currentUser.savedPosts,
-                      postCount: currentUser.postCount,
-                      followersCount: currentUser.followersCount,
-                      followingCount: updatedFollowing.length,
-                      createdAt: currentUser.createdAt,
-                    ),
-                  );
-                } else {
-                  await UUserRepository.instance.followUser(currentUser.id, targetUser.id);
-                  final updatedFollowing = List<String>.from(currentUser.following)..add(targetUser.id);
-                  UserController.instance.updateUserProfile(
-                    UUserModel(
-                      id: currentUser.id,
-                      username: currentUser.username,
-                      firstName: currentUser.firstName,
-                      lastName: currentUser.lastName,
-                      gender: currentUser.gender,
-                      dob: currentUser.dob,
-                      address: currentUser.address,
-                      bio: currentUser.bio,
-                      profilePicUrl: currentUser.profilePicUrl,
-                      interests: currentUser.interests,
-                      following: updatedFollowing,
-                      followers: currentUser.followers,
-                      savedPosts: currentUser.savedPosts,
-                      postCount: currentUser.postCount,
-                      followersCount: currentUser.followersCount,
-                      followingCount: updatedFollowing.length,
-                      createdAt: currentUser.createdAt,
-                    ),
-                  );
-                }
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                decoration: BoxDecoration(
-                  color: isFollowing ? UColors.background : UColors.brightSun,
-                  borderRadius: BorderRadius.circular(18.0),
-                  border: isFollowing
-                      ? Border.all(color: UColors.brightSun.withValues(alpha: 0.5))
-                      : null,
                 ),
-                child: Text(
-                  isFollowing ? 'Following' : 'Follow',
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontSize: 13.0,
-                    fontWeight: FontWeight.w700,
-                    color: isFollowing ? UColors.brightSun : UColors.background,
+              ),
+              const SizedBox(width: 10.0),
+
+              // Dynamic Follow / Unfollow Button
+              GestureDetector(
+                onTap: () async {
+                  if (isFollowing) {
+                    // Unfollow confirmation bottom sheet
+                    final confirm = await showModalBottomSheet<bool>(
+                      context: context,
+                      backgroundColor: UColors.surface,
+                      useSafeArea: true,
+                      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+                      builder: (ctx) => Container(
+                        padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(width: 40, height: 4, decoration: BoxDecoration(color: UColors.coolGray.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(2))),
+                            const SizedBox(height: 20),
+                            UUserAvatar(imagePath: targetUser.profilePicUrl, initials: targetUser.initials, size: 52, borderWidth: 2, borderColor: UColors.brightSun),
+                            const SizedBox(height: 12),
+                            Text('Unfollow ${targetUser.handle}?', style: const TextStyle(fontFamily: 'Manrope', fontSize: 18, fontWeight: FontWeight.w800, color: UColors.softWhite)),
+                            const SizedBox(height: 8),
+                            const Text('Their posts will no longer appear in your feed.', style: TextStyle(fontFamily: 'Manrope', fontSize: 13.5, color: UColors.coolGray), textAlign: TextAlign.center),
+                            const SizedBox(height: 24),
+                            Row(
+                              children: [
+                                Expanded(child: GestureDetector(onTap: () => Navigator.pop(ctx, false), child: Container(padding: const EdgeInsets.symmetric(vertical: 14), decoration: BoxDecoration(color: UColors.background, borderRadius: BorderRadius.circular(16), border: Border.all(color: UColors.softWhite.withValues(alpha: 0.15))), child: const Text('Cancel', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w600, color: UColors.softWhite))))),
+                                const SizedBox(width: 12),
+                                Expanded(child: GestureDetector(onTap: () => Navigator.pop(ctx, true), child: Container(padding: const EdgeInsets.symmetric(vertical: 14), decoration: BoxDecoration(color: UColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: UColors.brightSun.withValues(alpha: 0.4))), child: const Text('Unfollow', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w700, color: UColors.brightSun))))),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                    if (confirm == true) {
+                      await UUserRepository.instance.unfollowUser(currentUser.id, targetUser.id);
+                      final updatedFollowing = List<String>.from(currentUser.following)..remove(targetUser.id);
+                      UserController.instance.updateUserProfile(
+                        UUserModel(id: currentUser.id, username: currentUser.username, firstName: currentUser.firstName, lastName: currentUser.lastName, gender: currentUser.gender, dob: currentUser.dob, address: currentUser.address, bio: currentUser.bio, profilePicUrl: currentUser.profilePicUrl, interests: currentUser.interests, following: updatedFollowing, followers: currentUser.followers, savedPosts: currentUser.savedPosts, postCount: currentUser.postCount, followersCount: currentUser.followersCount, followingCount: updatedFollowing.length, createdAt: currentUser.createdAt),
+                      );
+                    }
+                  } else {
+                    await UUserRepository.instance.followUser(currentUser.id, targetUser.id);
+                    final updatedFollowing = List<String>.from(currentUser.following)..add(targetUser.id);
+                    UserController.instance.updateUserProfile(
+                      UUserModel(id: currentUser.id, username: currentUser.username, firstName: currentUser.firstName, lastName: currentUser.lastName, gender: currentUser.gender, dob: currentUser.dob, address: currentUser.address, bio: currentUser.bio, profilePicUrl: currentUser.profilePicUrl, interests: currentUser.interests, following: updatedFollowing, followers: currentUser.followers, savedPosts: currentUser.savedPosts, postCount: currentUser.postCount, followersCount: currentUser.followersCount, followingCount: updatedFollowing.length, createdAt: currentUser.createdAt),
+                    );
+                  }
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                  decoration: BoxDecoration(
+                    color: isFollowing ? UColors.background : UColors.brightSun,
+                    borderRadius: BorderRadius.circular(18.0),
+                    border: isFollowing
+                        ? Border.all(color: UColors.brightSun.withValues(alpha: 0.5))
+                        : null,
+                  ),
+                  child: Text(
+                    isFollowing ? 'Following' : 'Follow',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 13.0,
+                      fontWeight: FontWeight.w700,
+                      color: isFollowing ? UColors.brightSun : UColors.background,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     });
