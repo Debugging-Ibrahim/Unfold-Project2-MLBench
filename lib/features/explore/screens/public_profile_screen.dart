@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 import '../../../common/widgets/user_avatar.dart';
+import '../../../data/repositories/post_repository.dart';
 import '../../../data/repositories/user_repository.dart';
 import '../../../utils/constants/colors.dart';
 import '../../auth/controllers/user_controller.dart';
@@ -47,16 +49,14 @@ class UPublicProfileScreen extends StatelessWidget {
                 children: [
                   const SizedBox(height: 8),
 
-                  // Avatar
-                  Obx(() {
-                    return UUserAvatar(
-                      imagePath: user.profilePicUrl,
-                      initials: user.initials,
-                      size: 84,
-                      borderWidth: 3,
-                      borderColor: UColors.brightSun,
-                    );
-                  }),
+                  // Avatar — user is a plain final field, not Rx; no Obx needed here
+                  UUserAvatar(
+                    imagePath: user.profilePicUrl,
+                    initials: user.initials,
+                    size: 84,
+                    borderWidth: 3,
+                    borderColor: UColors.brightSun,
+                  ),
 
                   const SizedBox(height: 14),
 
@@ -226,6 +226,150 @@ class UPublicProfileScreen extends StatelessWidget {
                   const SizedBox(height: 40),
                 ],
               ),
+            ),
+          ),
+
+          // ── Post Grid — Live Firestore Stream of this user's posts ──
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: Row(
+                children: [
+                  const Text(
+                    'Posts',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: UColors.softWhite,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  StreamBuilder<List<UPostModel>>(
+                    stream: UPostRepository.instance.streamUserPosts(user.id),
+                    builder: (context, snapshot) {
+                      final count = snapshot.data?.length ?? 0;
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: UColors.brightSun.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '$count',
+                          style: const TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: UColors.brightSun,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
+            sliver: StreamBuilder<List<UPostModel>>(
+              stream: UPostRepository.instance.streamUserPosts(user.id),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const SliverToBoxAdapter(
+                    child: Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 40),
+                        child: CircularProgressIndicator(color: UColors.brightSun),
+                      ),
+                    ),
+                  );
+                }
+                final posts = snapshot.data ?? [];
+                if (posts.isEmpty) {
+                  return const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 40),
+                      child: Center(
+                        child: Column(
+                          children: [
+                            Icon(Iconsax.gallery, color: UColors.coolGray, size: 44),
+                            SizedBox(height: 12),
+                            Text(
+                              'No posts yet',
+                              style: TextStyle(
+                                fontFamily: 'Manrope',
+                                color: UColors.softWhite,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }
+                return SliverGrid(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final post = posts[index];
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.network(
+                              post.imageUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                color: UColors.surface,
+                                child: const Icon(Iconsax.gallery, color: UColors.coolGray),
+                              ),
+                            ),
+                            // Like count badge
+                            Positioned(
+                              bottom: 6,
+                              right: 6,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.65),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(Iconsax.heart5, size: 10, color: UColors.warmCoral),
+                                    const SizedBox(width: 3),
+                                    Text(
+                                      '${post.likesCount}',
+                                      style: const TextStyle(
+                                        fontFamily: 'Manrope',
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: UColors.softWhite,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                    childCount: posts.length,
+                  ),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 8,
+                    childAspectRatio: 1.0,
+                  ),
+                );
+              },
             ),
           ),
         ],
