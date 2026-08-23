@@ -5,6 +5,7 @@ import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
 import '../../../utils/constants/text_strings.dart';
 import '../../auth/controllers/user_controller.dart';
+import '../controllers/feed_controller.dart';
 import '../screens/new_post_screen.dart';
 import 'story_view_modal.dart';
 
@@ -171,6 +172,7 @@ class UStoryAvatarRow extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 18.0),
                 child: GestureDetector(
                   onTap: () {
+                    FeedController.instance.resetStoryLike();
                     Get.to(
                       () => UStoryViewModal(
                         stories: stories,

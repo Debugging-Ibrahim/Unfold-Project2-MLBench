@@ -10,6 +10,7 @@ import '../../../utils/constants/text_strings.dart';
 import '../../auth/controllers/user_controller.dart';
 import '../../navigation/controllers/nav_controller.dart';
 import '../controllers/explore_controller.dart';
+import '../controllers/public_profile_controller.dart';
 import 'public_profile_screen.dart';
 
 class UExploreItem {
@@ -476,7 +477,15 @@ class _UserSearchResultTile extends StatelessWidget {
       final isFollowing = currentUser.following.contains(targetUser.id);
 
       return GestureDetector(
-        onTap: () => Get.to(() => UPublicProfileScreen(user: targetUser)),
+        onTap: () {
+          // Register a per-userId scoped controller BEFORE navigation.
+          // Tag = userId ensures each profile gets its own isolated instance.
+          Get.put(
+            PublicProfileController(userId: targetUser.id, snapshot: targetUser),
+            tag: targetUser.id,
+          );
+          Get.to(() => UPublicProfileScreen(userId: targetUser.id));
+        },
         child: Container(
           padding: const EdgeInsets.all(14.0),
           decoration: BoxDecoration(

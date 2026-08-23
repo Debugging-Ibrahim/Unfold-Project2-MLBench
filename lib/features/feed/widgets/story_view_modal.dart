@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
+import '../controllers/feed_controller.dart';
 import 'story_avatar_row.dart';
 
 /// UStoryViewModal: Full-screen Instagram-style story viewer.
@@ -33,7 +34,10 @@ class _UStoryViewModalState extends State<UStoryViewModal> with TickerProviderSt
   int _currentUserIndex = 0;
   int _currentImageIndex = 0;
   bool _isLongPressing = false;
-  bool _isLiked = false; // Story like toggle — visual only (no Firestore yet)
+  // NOTE: story like state intentionally removed from here — moved to
+  // FeedController.isStoryLiked (RxBool) and consumed via Obx() below.
+  // This widget stays StatefulWidget because AnimationController requires
+  // TickerProviderStateMixin — a legitimate exception to the GetX-only rule.
 
   // Drag down to dismiss offset state
   double _dragOffsetY = 0.0;
@@ -496,31 +500,32 @@ class _UStoryViewModalState extends State<UStoryViewModal> with TickerProviderSt
                             children: [
                               GestureDetector(
                                 onTap: () {
-                                  setState(() {
-                                    _isLiked = !_isLiked;
-                                  });
+                                  FeedController.instance.toggleStoryLike();
                                 },
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  curve: Curves.easeOutBack,
-                                  width: 56, height: 56,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: _isLiked
-                                        ? UColors.warmCoral.withValues(alpha: 0.25)
-                                        : Colors.white.withValues(alpha: 0.15),
-                                    border: Border.all(
-                                      color: _isLiked
-                                          ? UColors.warmCoral.withValues(alpha: 0.6)
-                                          : Colors.white.withValues(alpha: 0.25),
+                                child: Obx(() {
+                                  final isLiked = FeedController.instance.isStoryLiked.value;
+                                  return AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    curve: Curves.easeOutBack,
+                                    width: 56, height: 56,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: isLiked
+                                          ? UColors.warmCoral.withValues(alpha: 0.25)
+                                          : Colors.white.withValues(alpha: 0.15),
+                                      border: Border.all(
+                                        color: isLiked
+                                            ? UColors.warmCoral.withValues(alpha: 0.6)
+                                            : Colors.white.withValues(alpha: 0.25),
+                                      ),
                                     ),
-                                  ),
-                                  child: Icon(
-                                    _isLiked ? Iconsax.heart5 : Iconsax.heart,
-                                    color: UColors.warmCoral,
-                                    size: 26,
-                                  ),
-                                ),
+                                    child: Icon(
+                                      isLiked ? Iconsax.heart5 : Iconsax.heart,
+                                      color: UColors.warmCoral,
+                                      size: 26,
+                                    ),
+                                  );
+                                }),
                               ),
                             ],
                           ),

@@ -15,6 +15,17 @@ class FeedController extends GetxController {
   // Reactive List of Posts
   final RxList<UPostData> postsList = <UPostData>[].obs;
 
+  // Story like state — GetX-owned RxBool replacing the previous _isLiked State field
+  // in story_view_modal.dart. Scoped to the currently-open story session;
+  // reset to false in onInit (and should also be reset when a new story opens).
+  final RxBool isStoryLiked = false.obs;
+
+  /// Toggle the like state for the currently-viewed story.
+  void toggleStoryLike() => isStoryLiked.value = !isStoryLiked.value;
+
+  /// Reset story like state — call when a new story session begins.
+  void resetStoryLike() => isStoryLiked.value = false;
+
   @override
   void onInit() {
     super.onInit();
