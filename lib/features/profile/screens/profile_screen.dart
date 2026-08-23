@@ -437,6 +437,126 @@ class ProfileScreen extends StatelessWidget {
                   );
                 }),
               ),
+
+              const SizedBox(height: 32.0),
+
+              // ── 5. Account Actions (Logout, Delete Account) ──
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Column(
+                  children: [
+                    // Logout Button
+                    GestureDetector(
+                      onTap: () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            backgroundColor: UColors.surface,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                            title: const Text('Log Out', style: TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w800, color: UColors.softWhite)),
+                            content: const Text('Are you sure you want to log out of your account?', style: TextStyle(fontFamily: 'Manrope', color: UColors.coolGray)),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, false),
+                                child: const Text('Cancel', style: TextStyle(fontFamily: 'Manrope', color: UColors.coolGray)),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, true),
+                                child: const Text('Log Out', style: TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w700, color: UColors.brightSun)),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (confirm == true) {
+                          controller.logout();
+                        }
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 16.0),
+                        decoration: BoxDecoration(
+                          color: UColors.surface,
+                          borderRadius: BorderRadius.circular(20.0),
+                          border: Border.all(color: UColors.softWhite.withValues(alpha: 0.12)),
+                        ),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Iconsax.logout, color: UColors.softWhite, size: 20),
+                            SizedBox(width: 10),
+                            Text('Log Out', style: TextStyle(fontFamily: 'Manrope', fontSize: 15.0, fontWeight: FontWeight.w700, color: UColors.softWhite)),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 12.0),
+
+                    // Delete Account Button
+                    GestureDetector(
+                      onTap: () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            backgroundColor: UColors.surface,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                            title: const Text('Delete Account?', style: TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w800, color: UColors.softWhite)),
+                            content: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('This action is permanent and cannot be undone.', style: TextStyle(fontFamily: 'Manrope', color: UColors.coolGray, height: 1.4)),
+                                const SizedBox(height: 12),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: UColors.background,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: UColors.brightSun.withValues(alpha: 0.2)),
+                                  ),
+                                  child: const Text('All your posts, followers, and profile data will be permanently removed.', style: TextStyle(fontFamily: 'Manrope', fontSize: 12.5, color: UColors.coolGray, height: 1.4)),
+                                ),
+                              ],
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, false),
+                                child: const Text('Keep Account', style: TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w600, color: UColors.brightSun)),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, true),
+                                child: const Text('Delete', style: TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w700, color: UColors.dustyBlue)),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (confirm == true) {
+                          controller.deleteAccount();
+                        }
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 16.0),
+                        decoration: BoxDecoration(
+                          color: UColors.background,
+                          borderRadius: BorderRadius.circular(20.0),
+                          border: Border.all(color: UColors.dustyBlue.withValues(alpha: 0.35)),
+                        ),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Iconsax.trash, color: UColors.dustyBlue, size: 20),
+                            SizedBox(width: 10),
+                            Text('Delete Account', style: TextStyle(fontFamily: 'Manrope', fontSize: 15.0, fontWeight: FontWeight.w700, color: UColors.dustyBlue)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 28.0),
             ],
           ),
         ),
