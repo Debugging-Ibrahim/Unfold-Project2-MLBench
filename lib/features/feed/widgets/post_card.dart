@@ -53,12 +53,81 @@ class UPostCard extends StatefulWidget {
 class _UPostCardState extends State<UPostCard> {
   late bool isLiked;
   late bool isSaved;
+  late int _likesCount;
+  late int _commentsCount;
 
   @override
   void initState() {
     super.initState();
     isLiked = widget.post?.initialIsLiked ?? false;
     isSaved = widget.post?.initialIsSaved ?? false;
+    _likesCount = _parseCount(widget.post?.likesCount ?? '0');
+    _commentsCount = _parseCount(widget.post?.commentsCount ?? '0');
+  }
+
+  /// Parses abbreviated like counts such as '72.4k' or '1.2M' into an integer.
+  int _parseCount(String raw) {
+    final s = raw.trim().toLowerCase();
+    if (s.isEmpty) return 0;
+    if (s.endsWith('k')) {
+      return ((double.tryParse(s.replaceAll('k', '')) ?? 0) * 1000).round();
+    } else if (s.endsWith('m')) {
+      return ((double.tryParse(s.replaceAll('m', '')) ?? 0) * 1000000).round();
+    }
+    return int.tryParse(s) ?? 0;
+  }
+
+  /// Formats count back to abbreviated string for display.
+  String _formatCount(int count) {
+    if (count >= 1000000) return '${(count / 1000000).toStringAsFixed(1)}M';
+    if (count >= 1000) return '${(count / 1000).toStringAsFixed(1)}k';
+    return count.toString();
+  }
+
+  /// Shows a themed bottom-sheet menu with post actions.
+  void _showPostOptions(BuildContext context, UPostData post) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: UColors.surface,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return Container(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40, height: 4,
+                decoration: BoxDecoration(
+                  color: UColors.coolGray.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 16),
+              _optionTile(ctx, Icons.flag_rounded, 'Report Post', () => USnackbars.showInfo(title: 'Reported', message: 'Thanks for the feedback.')),
+              _optionTile(ctx, Icons.link_rounded, 'Copy Link', () => USnackbars.showSuccess(title: 'Link Copied', message: 'Post link copied to clipboard.')),
+              _optionTile(ctx, Icons.share_rounded, 'Share', () => USnackbars.showSuccess(title: 'Share', message: 'Share sheet opened.')),
+              _optionTile(ctx, Icons.do_not_disturb_on_rounded, 'Not Interested', () => USnackbars.showInfo(title: 'Got it', message: 'You will see fewer posts like this.')),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _optionTile(BuildContext ctx, IconData icon, String label, VoidCallback onTap) {
+    return ListTile(
+      onTap: () {
+        Navigator.pop(ctx);
+        onTap();
+      },
+      leading: Icon(icon, color: UColors.softWhite, size: 22),
+      title: Text(label, style: const TextStyle(fontFamily: 'Manrope', fontSize: 14.5, fontWeight: FontWeight.w600, color: UColors.softWhite)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+    );
   }
 
   @override
@@ -149,12 +218,7 @@ class _UPostCardState extends State<UPostCard> {
 
                 // Overflow Three-Dot Button
                 IconButton(
-                  onPressed: () {
-                    USnackbars.showSuccess(
-                      title: 'Options',
-                      message: 'Post options menu will open.',
-                    );
-                  },
+                  onPressed: () => _showPostOptions(context, post),
                   icon: const Icon(
                     Icons.more_horiz_rounded,
                     color: UColors.coolGray,
@@ -262,6 +326,8 @@ class _UPostCardState extends State<UPostCard> {
                   onTap: () {
                     setState(() {
                       isLiked = !isLiked;
+                      _likesCount += isLiked ? 1 : -1;
+                      if (_likesCount < 0) _likesCount = 0;
                     });
                     final user = UserController.instance.user.value;
                     UPostRepository.instance.toggleLikePost(post.id, user.id, isLiked);
@@ -283,13 +349,21 @@ class _UPostCardState extends State<UPostCard> {
                           color: isLiked ? UColors.warmCoral : UColors.softWhite,
                         ),
                         const SizedBox(width: 6.0),
-                        Text(
-                          post.likesCount,
-                          style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontSize: 13.0,
-                            fontWeight: FontWeight.w600,
-                            color: isLiked ? UColors.warmCoral : UColors.softWhite,
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          transitionBuilder: (child, animation) => SlideTransition(
+                            position: Tween<Offset>(begin: const Offset(0, 0.5), end: Offset.zero).animate(animation),
+                            child: FadeTransition(opacity: animation, child: child),
+                          ),
+                          child: Text(
+                            _formatCount(_likesCount),
+                            key: ValueKey(_likesCount),
+                            style: TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: 13.0,
+                              fontWeight: FontWeight.w600,
+                              color: isLiked ? UColors.warmCoral : UColors.softWhite,
+                            ),
                           ),
                         ),
                       ],
@@ -300,7 +374,9 @@ class _UPostCardState extends State<UPostCard> {
                 // Comment Button
                 GestureDetector(
                   onTap: () {
-                    UCommentModalSheet.show(context, post);
+                    UCommentModalSheet.show(context, post, onCommentPosted: () {
+                      if (mounted) setState(() => _commentsCount++);
+                    });
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
@@ -317,7 +393,7 @@ class _UPostCardState extends State<UPostCard> {
                         ),
                         const SizedBox(width: 6.0),
                         Text(
-                          post.commentsCount,
+                          _formatCount(_commentsCount),
                           style: const TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: 13.0,
