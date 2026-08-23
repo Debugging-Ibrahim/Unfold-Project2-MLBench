@@ -320,7 +320,43 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 16.0),
+              const SizedBox(height: 12.0),
+
+              // ── Category Filter Chips (Posts tab only) ──
+              Obx(() {
+                if (controller.selectedTab.value != 0) return const SizedBox.shrink();
+                return SizedBox(
+                  height: 38,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    itemCount: controller.postCategories.length,
+                    itemBuilder: (context, i) {
+                      final cat = controller.postCategories[i];
+                      return Obx(() {
+                        final sel = controller.selectedPostFilter.value == cat;
+                        return GestureDetector(
+                          onTap: () => controller.selectPostFilter(cat),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            margin: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: sel ? UColors.brightSun : UColors.surface,
+                              borderRadius: BorderRadius.circular(20),
+                              border: sel ? null : Border.all(color: UColors.softWhite.withValues(alpha: 0.1)),
+                            ),
+                            child: Text(cat, style: TextStyle(fontFamily: 'Manrope', fontSize: 12.5, fontWeight: sel ? FontWeight.w700 : FontWeight.w500, color: sel ? UColors.background : UColors.softWhite)),
+                          ),
+                        );
+                      });
+                    },
+                  ),
+                );
+              }),
+
+              const SizedBox(height: 12.0),
 
               // ── 4. Live Firestore Photo Grid ──
               Padding(
@@ -340,7 +376,10 @@ class ProfileScreen extends StatelessWidget {
                             child: CircularProgressIndicator(color: UColors.brightSun),
                           ));
                         }
-                        final posts = snapshot.data ?? [];
+                        final allPosts = snapshot.data ?? [];
+                        final posts = controller.selectedPostFilter.value == 'All'
+                            ? allPosts
+                            : allPosts.where((p) => p.category == controller.selectedPostFilter.value).toList();
                         if (posts.isEmpty) {
                           return Padding(
                             padding: const EdgeInsets.symmetric(vertical: 40),

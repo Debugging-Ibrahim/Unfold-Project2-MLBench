@@ -8,6 +8,13 @@ class ProfileController extends GetxController {
   static ProfileController get instance => Get.find();
 
   final RxInt selectedTab = 0.obs; // 0: Posts Grid, 1: Saved Collection
+  final RxString selectedPostFilter = 'All'.obs;
+
+  final List<String> postCategories = const [
+    'All', 'Photography', 'Art', 'Travel', 'Fashion', 'Tech', 'Nature', 'Design',
+  ];
+
+  void selectPostFilter(String filter) => selectedPostFilter.value = filter;
 
   void changeTab(int index) {
     selectedTab.value = index;

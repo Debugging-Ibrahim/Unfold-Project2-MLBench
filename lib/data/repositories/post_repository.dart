@@ -60,6 +60,7 @@ class UPostModel {
   final int commentsCount;
   final List<String> likedBy;
   final List<String> savedBy;
+  final String category;
 
   UPostModel({
     required this.id,
@@ -74,6 +75,7 @@ class UPostModel {
     this.commentsCount = 0,
     this.likedBy = const [],
     this.savedBy = const [],
+    this.category = '',
   });
 
   Map<String, dynamic> toJson() {
@@ -90,6 +92,7 @@ class UPostModel {
       'commentsCount': commentsCount,
       'likedBy': likedBy,
       'savedBy': savedBy,
+      'category': category,
     };
   }
 
@@ -107,6 +110,7 @@ class UPostModel {
       commentsCount: map['commentsCount'] ?? 0,
       likedBy: List<String>.from(map['likedBy'] ?? []),
       savedBy: List<String>.from(map['savedBy'] ?? []),
+      category: map['category'] ?? '',
     );
   }
 }
