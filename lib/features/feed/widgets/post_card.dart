@@ -84,6 +84,52 @@ class _UPostCardState extends State<UPostCard> {
     return count.toString();
   }
 
+  /// Shows a themed bottom-sheet menu with post actions.
+  void _showPostOptions(BuildContext context, UPostData post) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: UColors.surface,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return Container(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40, height: 4,
+                decoration: BoxDecoration(
+                  color: UColors.coolGray.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 16),
+              _optionTile(ctx, Icons.flag_rounded, 'Report Post', () => USnackbars.showInfo(title: 'Reported', message: 'Thanks for the feedback.')),
+              _optionTile(ctx, Icons.link_rounded, 'Copy Link', () => USnackbars.showSuccess(title: 'Link Copied', message: 'Post link copied to clipboard.')),
+              _optionTile(ctx, Icons.share_rounded, 'Share', () => USnackbars.showSuccess(title: 'Share', message: 'Share sheet opened.')),
+              _optionTile(ctx, Icons.do_not_disturb_on_rounded, 'Not Interested', () => USnackbars.showInfo(title: 'Got it', message: 'You will see fewer posts like this.')),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _optionTile(BuildContext ctx, IconData icon, String label, VoidCallback onTap) {
+    return ListTile(
+      onTap: () {
+        Navigator.pop(ctx);
+        onTap();
+      },
+      leading: Icon(icon, color: UColors.softWhite, size: 22),
+      title: Text(label, style: const TextStyle(fontFamily: 'Manrope', fontSize: 14.5, fontWeight: FontWeight.w600, color: UColors.softWhite)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final post = widget.post ??
@@ -172,12 +218,7 @@ class _UPostCardState extends State<UPostCard> {
 
                 // Overflow Three-Dot Button
                 IconButton(
-                  onPressed: () {
-                    USnackbars.showSuccess(
-                      title: 'Options',
-                      message: 'Post options menu will open.',
-                    );
-                  },
+                  onPressed: () => _showPostOptions(context, post),
                   icon: const Icon(
                     Icons.more_horiz_rounded,
                     color: UColors.coolGray,
