@@ -7,11 +7,28 @@ import '../../../data/repositories/user_repository.dart';
 import '../../../utils/constants/colors.dart';
 import '../../auth/controllers/user_controller.dart';
 
-/// UPublicProfileScreen: Minimal public profile viewer for other users (from search results).
-class UPublicProfileScreen extends StatelessWidget {
+/// UPublicProfileScreen: Public profile viewer for other users.
+/// Accepts a [user] snapshot for immediate display, then re-fetches
+/// the live Firestore document on open so bio/name/avatar are always current.
+class UPublicProfileScreen extends StatefulWidget {
   const UPublicProfileScreen({super.key, required this.user});
-
   final UUserModel user;
+  @override
+  State<UPublicProfileScreen> createState() => _UPublicProfileScreenState();
+}
+
+class _UPublicProfileScreenState extends State<UPublicProfileScreen> {
+  /// One-time fetch of the live Firestore user document.
+  /// Falls back to the passed snapshot on error so the screen always shows something.
+  late Future<UUserModel> _freshUserFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _freshUserFuture = UUserRepository.instance
+        .fetchUserDetails(widget.user.id)
+        .then((fetched) => fetched ?? widget.user); // null-safe fallback to snapshot
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,11 +59,16 @@ class UPublicProfileScreen extends StatelessWidget {
           ),
 
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
+            child: FutureBuilder<UUserModel>(
+              future: _freshUserFuture,
+              builder: (context, snapshot) {
+                // Use fresh data once available; fall back to snapshot while loading
+                final user = snapshot.data ?? widget.user;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
                   const SizedBox(height: 8),
 
                   // Avatar — user is a plain final field, not Rx; no Obx needed here
@@ -226,6 +248,8 @@ class UPublicProfileScreen extends StatelessWidget {
                   const SizedBox(height: 40),
                 ],
               ),
+            );
+              },
             ),
           ),
 
@@ -246,7 +270,7 @@ class UPublicProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   StreamBuilder<List<UPostModel>>(
-                    stream: UPostRepository.instance.streamUserPosts(user.id),
+                    stream: UPostRepository.instance.streamUserPosts(widget.user.id),
                     builder: (context, snapshot) {
                       final count = snapshot.data?.length ?? 0;
                       return Container(
@@ -275,7 +299,7 @@ class UPublicProfileScreen extends StatelessWidget {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
             sliver: StreamBuilder<List<UPostModel>>(
-              stream: UPostRepository.instance.streamUserPosts(user.id),
+              stream: UPostRepository.instance.streamUserPosts(widget.user.id),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const SliverToBoxAdapter(

@@ -63,13 +63,17 @@ class ProfileController extends GetxController {
   /// Log out the current user: signs out from Firebase and clears auth session only.
   /// NOTE: 'has_seen_onboarding' is deliberately NOT cleared — logout must never
   /// send the user back to onboarding. Only a fresh app install should show onboarding.
+  /// IMPORTANT: Clear only the keys that are actually written at login:
+  ///   - 'current_user_profile' (UserController.updateUserProfile)
+  ///   - 'user_custom_posts'    (FeedController post cache)
+  /// DO NOT clear 'has_seen_onboarding' — it must survive logout.
   Future<void> logout() async {
     try {
       await FirebaseAuth.instance.signOut();
-      // Only remove auth-specific keys — preserve onboarding flag
       final storage = ULocalStorage.instance();
-      await storage.removeData('user_id');
-      await storage.removeData('user_token');
+      await storage.removeData('current_user_profile');
+      await storage.removeData('user_custom_posts');
+      // 'has_seen_onboarding' intentionally preserved
       Get.offAll(() => const USignInScreen());
     } catch (e) {
       USnackbars.showError(title: 'Error', message: 'Could not log out. Please try again.');
@@ -84,10 +88,10 @@ class ProfileController extends GetxController {
       if (user == null) return;
       // 1. Delete from Firebase Auth
       await user.delete();
-      // 2. Clear only auth keys, not onboarding flag
+      // 2. Clear actual session keys, preserve onboarding flag
       final storage = ULocalStorage.instance();
-      await storage.removeData('user_id');
-      await storage.removeData('user_token');
+      await storage.removeData('current_user_profile');
+      await storage.removeData('user_custom_posts');
       // 3. Navigate to Sign In
       Get.offAll(() => const USignInScreen());
     } catch (e) {
