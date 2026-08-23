@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import '../../../common/widgets/user_avatar.dart';
 import '../../../data/repositories/post_repository.dart';
 import '../../../data/repositories/user_repository.dart';
 import '../../../utils/constants/colors.dart';
@@ -166,24 +167,11 @@ class _UPostCardState extends State<UPostCard> {
             child: Row(
               children: [
                 // Avatar with yellow story ring
-                Container(
-                  width: 42.0,
-                  height: 42.0,
-                  padding: const EdgeInsets.all(2.0),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: UColors.brightSun,
-                      width: 2.0,
-                    ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20.0),
-                    child: Image.asset(
-                      post.userAvatar,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
+                UUserAvatar(
+                  imagePath: post.userAvatar,
+                  size: 38.0,
+                  borderWidth: 2.0,
+                  showBorder: true,
                 ),
 
                 const SizedBox(width: 10.0),
