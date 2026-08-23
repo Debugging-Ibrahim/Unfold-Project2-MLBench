@@ -5,7 +5,6 @@ import '../../../data/repositories/authentication_repository.dart';
 import '../../../data/repositories/user_repository.dart';
 import '../../../navigation_menu.dart';
 import '../../../utils/constants/colors.dart';
-import '../../../utils/constants/image_strings.dart';
 import '../../../utils/popups/snackbars.dart';
 import 'user_controller.dart';
 
@@ -165,7 +164,7 @@ class SignupController extends GetxController {
         dob: formattedDateOfBirth,
         address: addressController.text.trim(),
         bio: bioController.text.trim().isEmpty ? 'Visual Storyteller ✨' : bioController.text.trim(),
-        profilePicUrl: profileImagePath.value ?? UImages.onBoardingOrbitHub,
+        profilePicUrl: profileImagePath.value ?? '',
         interests: selectedInterests.isEmpty ? ['Photography', 'Design'] : selectedInterests.toList(),
         createdAt: DateTime.now().toIso8601String(),
       );

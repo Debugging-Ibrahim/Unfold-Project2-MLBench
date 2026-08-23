@@ -33,6 +33,7 @@ class _UStoryViewModalState extends State<UStoryViewModal> with TickerProviderSt
   int _currentUserIndex = 0;
   int _currentImageIndex = 0;
   bool _isLongPressing = false;
+  bool _isLiked = false; // Story like toggle — visual only (no Firestore yet)
 
   // Drag down to dismiss offset state
   double _dragOffsetY = 0.0;
@@ -489,20 +490,36 @@ class _UStoryViewModalState extends State<UStoryViewModal> with TickerProviderSt
                               ),
                             ],
                           )
-                        // ── Viewer View: Like button only ──
+                        // ── Viewer View: Like button with visual toggle ──
                         : Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               GestureDetector(
-                                onTap: () {},
-                                child: Container(
+                                onTap: () {
+                                  setState(() {
+                                    _isLiked = !_isLiked;
+                                  });
+                                },
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  curve: Curves.easeOutBack,
                                   width: 56, height: 56,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: Colors.white.withValues(alpha: 0.15),
-                                    border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+                                    color: _isLiked
+                                        ? UColors.warmCoral.withValues(alpha: 0.25)
+                                        : Colors.white.withValues(alpha: 0.15),
+                                    border: Border.all(
+                                      color: _isLiked
+                                          ? UColors.warmCoral.withValues(alpha: 0.6)
+                                          : Colors.white.withValues(alpha: 0.25),
+                                    ),
                                   ),
-                                  child: const Icon(Iconsax.heart, color: UColors.warmCoral, size: 26),
+                                  child: Icon(
+                                    _isLiked ? Iconsax.heart5 : Iconsax.heart,
+                                    color: UColors.warmCoral,
+                                    size: 26,
+                                  ),
                                 ),
                               ),
                             ],

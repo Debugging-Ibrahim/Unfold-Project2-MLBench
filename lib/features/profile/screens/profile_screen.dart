@@ -25,7 +25,8 @@ class ProfileScreen extends StatelessWidget {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
-            await Future.delayed(const Duration(milliseconds: 800));
+            // Real refresh: reload saved posts (Posts tab uses a live stream — auto-updates)
+            await controller.refreshSavedPosts();
           },
           color: UColors.brightSun,
           backgroundColor: UColors.surface,
@@ -427,51 +428,48 @@ class ProfileScreen extends StatelessWidget {
                       },
                     );
                   } else {
-                    // ── Saved Tab: Fetch by saved post IDs ──
-                    final savedIds = UserController.instance.user.value.savedPosts;
-                    return FutureBuilder<List<UPostModel>>(
-                      future: UPostRepository.instance.fetchSavedPosts(savedIds),
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
-                          return const Center(child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 40),
-                            child: CircularProgressIndicator(color: UColors.brightSun),
-                          ));
-                        }
-                        final saved = snapshot.data ?? [];
-                        if (saved.isEmpty) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 40),
-                            child: Center(child: Column(
-                              children: [
-                                const Icon(Iconsax.save_2, color: UColors.coolGray, size: 44),
-                                const SizedBox(height: 12),
-                                const Text('No saved posts', style: TextStyle(fontFamily: 'Manrope', color: UColors.softWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                                const SizedBox(height: 4),
-                                Text('Posts you save will appear here.', style: TextStyle(fontFamily: 'Manrope', color: UColors.coolGray.withValues(alpha: 0.7), fontSize: 13)),
-                              ],
-                            )),
-                          );
-                        }
-                        return GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3, crossAxisSpacing: 8.0, mainAxisSpacing: 8.0, childAspectRatio: 1.0,
-                          ),
-                          itemCount: saved.length,
-                          itemBuilder: (context, index) {
-                            final post = saved[index];
-                            return ClipRRect(
-                              borderRadius: BorderRadius.circular(14.0),
-                              child: Image.network(post.imageUrl, fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Container(color: UColors.surface, child: const Icon(Iconsax.gallery, color: UColors.coolGray)),
-                              ),
-                            );
-                          },
+                    // ── Saved Tab: Driven by controller.savedPosts RxList (fetched once in onInit)
+                    // Using Obx instead of FutureBuilder prevents re-fetch on every tab switch (flicker fix)
+                    return Obx(() {
+                      if (controller.isLoadingSaved.value) {
+                        return const Center(child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 40),
+                          child: CircularProgressIndicator(color: UColors.brightSun),
+                        ));
+                      }
+                      final saved = controller.savedPosts;
+                      if (saved.isEmpty) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 40),
+                          child: Center(child: Column(
+                            children: [
+                              const Icon(Iconsax.save_2, color: UColors.coolGray, size: 44),
+                              const SizedBox(height: 12),
+                              const Text('No saved posts', style: TextStyle(fontFamily: 'Manrope', color: UColors.softWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                              const SizedBox(height: 4),
+                              Text('Posts you save will appear here.', style: TextStyle(fontFamily: 'Manrope', color: UColors.coolGray.withValues(alpha: 0.7), fontSize: 13)),
+                            ],
+                          )),
                         );
-                      },
-                    );
+                      }
+                      return GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3, crossAxisSpacing: 8.0, mainAxisSpacing: 8.0, childAspectRatio: 1.0,
+                        ),
+                        itemCount: saved.length,
+                        itemBuilder: (context, index) {
+                          final post = saved[index];
+                          return ClipRRect(
+                            borderRadius: BorderRadius.circular(14.0),
+                            child: Image.network(post.imageUrl, fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(color: UColors.surface, child: const Icon(Iconsax.gallery, color: UColors.coolGray)),
+                            ),
+                          );
+                        },
+                      );
+                    });
                   }
                 }),
               ),

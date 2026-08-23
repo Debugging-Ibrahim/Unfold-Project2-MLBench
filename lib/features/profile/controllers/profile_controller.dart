@@ -1,25 +1,64 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
+import '../../../data/repositories/post_repository.dart';
+import '../../../features/auth/controllers/user_controller.dart';
 import '../../../features/auth/screens/sign_in_screen.dart';
 import '../../../utils/local_storage/storage_utillity.dart';
 import '../../../utils/popups/snackbars.dart';
 
 /// ProfileController: GetX controller managing UI state for the Profile screen.
+/// Saved posts are fetched ONCE in onInit() and refreshed explicitly — not on every build().
+/// This prevents the FutureBuilder re-fire flicker when switching Posts ↔ Saved tabs.
 class ProfileController extends GetxController {
   static ProfileController get instance => Get.find();
 
   final RxInt selectedTab = 0.obs; // 0: Posts Grid, 1: Saved Collection
   final RxString selectedPostFilter = 'All'.obs;
+  final RxBool isLoadingSaved = false.obs;
+  final RxList<UPostModel> savedPosts = <UPostModel>[].obs;
 
   final List<String> postCategories = const [
     'All', 'Photography', 'Art', 'Travel', 'Fashion', 'Tech', 'Nature', 'Design',
   ];
 
+  @override
+  void onInit() {
+    super.onInit();
+    // Pre-load saved posts once so the Saved tab doesn't re-fetch on every tab switch
+    _fetchSavedPosts();
+  }
+
   void selectPostFilter(String filter) => selectedPostFilter.value = filter;
 
   void changeTab(int index) {
     selectedTab.value = index;
+    // If switching to Saved tab and list is empty, refresh
+    if (index == 1 && savedPosts.isEmpty) {
+      _fetchSavedPosts();
+    }
   }
+
+  /// Fetch saved posts from Firestore once and cache in savedPosts RxList.
+  /// Call this again manually when a post is saved/unsaved to refresh.
+  Future<void> _fetchSavedPosts() async {
+    try {
+      isLoadingSaved.value = true;
+      final savedIds = UserController.instance.user.value.savedPosts;
+      if (savedIds.isEmpty) {
+        savedPosts.clear();
+        return;
+      }
+      final posts = await UPostRepository.instance.fetchSavedPosts(savedIds);
+      savedPosts.assignAll(posts);
+    } catch (_) {
+      // Non-fatal — tab will show empty state
+    } finally {
+      isLoadingSaved.value = false;
+    }
+  }
+
+  /// Call this when user saves/unsaves a post from Feed to keep Saved tab fresh.
+  Future<void> refreshSavedPosts() => _fetchSavedPosts();
 
   /// Log out the current user: signs out from Firebase and clears auth session only.
   /// NOTE: 'has_seen_onboarding' is deliberately NOT cleared — logout must never
