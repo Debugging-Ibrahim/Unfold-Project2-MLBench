@@ -17,6 +17,7 @@ class UAuthTextField extends StatelessWidget {
     this.onToggleVisibility,
     this.keyboardType = TextInputType.text,
     this.textInputAction = TextInputAction.next,
+    this.onChanged,
   });
 
   final String label;
@@ -27,6 +28,7 @@ class UAuthTextField extends StatelessWidget {
   final VoidCallback? onToggleVisibility;
   final TextInputType keyboardType;
   final TextInputAction textInputAction;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +59,7 @@ class UAuthTextField extends StatelessWidget {
             obscureText: isPassword && isObscured,
             keyboardType: keyboardType,
             textInputAction: textInputAction,
+            onChanged: onChanged,
             textAlign: TextAlign.left, // Left aligned input text and hint
             style: const TextStyle(
               fontFamily: 'Manrope',

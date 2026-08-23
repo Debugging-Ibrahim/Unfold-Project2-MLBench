@@ -249,12 +249,56 @@ class USignupProfileScreen extends StatelessWidget {
 
                     const SizedBox(height: 20.0),
 
-                    // 3. Username Field
-                    UAuthTextField(
-                      label: UTexts.username,
-                      hintText: '@Mira_Davis',
-                      controller: controller.usernameController,
-                      textInputAction: TextInputAction.next,
+                    // 3. Username Field with Real-Time Availability Indicator
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        UAuthTextField(
+                          label: UTexts.username,
+                          hintText: '@Mira_Davis',
+                          controller: controller.usernameController,
+                          textInputAction: TextInputAction.next,
+                          onChanged: (val) async {
+                            if (val.trim().length >= 3) {
+                              await controller.validateUsernameUniqueness();
+                            }
+                          },
+                        ),
+                        const SizedBox(height: 6.0),
+                        Obx(() {
+                          if (controller.isCheckingUsername.value) {
+                            return const Row(
+                              children: [
+                                SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.5, color: UColors.brightSun)),
+                                SizedBox(width: 8),
+                                Text('Checking...', style: TextStyle(fontFamily: 'Manrope', fontSize: 11.5, color: UColors.coolGray)),
+                              ],
+                            );
+                          }
+                          final username = controller.usernameController.text.trim();
+                          if (username.length < 3) return const SizedBox.shrink();
+                          final available = controller.isUsernameAvailable.value;
+                          return Row(
+                            children: [
+                              Icon(
+                                available ? Iconsax.tick_circle5 : Iconsax.close_circle5,
+                                size: 14,
+                                color: available ? UColors.brightSun : UColors.dustyBlue,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                available ? '@$username is available ✓' : '@$username is taken',
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: available ? UColors.brightSun : UColors.dustyBlue,
+                                ),
+                              ),
+                            ],
+                          );
+                        }),
+                      ],
                     ),
 
                     const SizedBox(height: 20.0),
