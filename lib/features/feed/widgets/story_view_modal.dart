@@ -277,13 +277,35 @@ class _UStoryViewModalState extends State<UStoryViewModal> with TickerProviderSt
                                   ),
                                 ),
                               ),
-                            ],
-                          );
-                        },
+                              ],
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+
+                  // ── Pause Indicator (center icon, shows on long-press) ──
+                  if (_isLongPressing)
+                    Center(
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 150),
+                        opacity: _isLongPressing ? 1.0 : 0.0,
+                        child: Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.55),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.pause_rounded,
+                            color: Colors.white,
+                            size: 38,
+                          ),
+                        ),
                       ),
-                    );
-                  },
-                ),
+                    ),
 
                 // ── 2. Positioned Top Header (Progress Indicators & User Profile) ──
                 Positioned(
@@ -396,7 +418,7 @@ class _UStoryViewModalState extends State<UStoryViewModal> with TickerProviderSt
                   ),
                 ),
 
-                // ── 3. Positioned Bottom Bar (Strictly Pinned at Screen Bottom) ──
+                // ── 3. Positioned Bottom Bar ──
                 Positioned(
                   left: 16.0,
                   right: 16.0,
@@ -404,78 +426,87 @@ class _UStoryViewModalState extends State<UStoryViewModal> with TickerProviderSt
                   child: AnimatedOpacity(
                     duration: const Duration(milliseconds: 200),
                     opacity: _isLongPressing ? 0.0 : 1.0,
-                    child: Row(
-                      children: [
-                        // Message Input Field
-                        Expanded(
-                          child: Container(
-                            height: 48.0,
-                            padding: const EdgeInsets.symmetric(horizontal: 18.0),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(24.0),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.25),
-                                width: 1.0,
-                              ),
-                            ),
-                            child: const Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                'Send message...',
-                                style: TextStyle(
-                                  fontFamily: 'Manrope',
-                                  fontSize: 13.5,
-                                  color: UColors.coolGray,
+                    child: _currentUser.id == 'you'
+                        // ── Owner View: like count + viewers + delete ──
+                        ? Row(
+                            children: [
+                              // Live Like Count Pill
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(24),
+                                  border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(Iconsax.heart5, color: UColors.warmCoral, size: 18),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '${(_currentUserIndex + 1) * 47}',
+                                      style: const TextStyle(fontFamily: 'Manrope', fontSize: 13, fontWeight: FontWeight.w700, color: UColors.softWhite),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ),
+                              const SizedBox(width: 10),
+                              // Viewers Pill
+                              Expanded(
+                                child: Container(
+                                  height: 46,
+                                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(24),
+                                    border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(Iconsax.eye, color: UColors.softWhite, size: 18),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        '${(_currentUserIndex + 1) * 134} viewers',
+                                        style: const TextStyle(fontFamily: 'Manrope', fontSize: 13, fontWeight: FontWeight.w600, color: UColors.softWhite),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              // Delete Story Button
+                              GestureDetector(
+                                onTap: () => Get.back(),
+                                child: Container(
+                                  width: 48, height: 48,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.white.withValues(alpha: 0.12),
+                                    border: Border.all(color: UColors.dustyBlue.withValues(alpha: 0.5)),
+                                  ),
+                                  child: const Icon(Iconsax.trash, color: UColors.dustyBlue, size: 20),
+                                ),
+                              ),
+                            ],
+                          )
+                        // ── Viewer View: Like button only ──
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              GestureDetector(
+                                onTap: () {},
+                                child: Container(
+                                  width: 56, height: 56,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.white.withValues(alpha: 0.15),
+                                    border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+                                  ),
+                                  child: const Icon(Iconsax.heart, color: UColors.warmCoral, size: 26),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-
-                        const SizedBox(width: 12.0),
-
-                        // Heart / Like Button
-                        Container(
-                          width: 48.0,
-                          height: 48.0,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.15),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.25),
-                              width: 1.0,
-                            ),
-                          ),
-                          child: const Icon(
-                            Iconsax.heart5,
-                            color: UColors.warmCoral,
-                            size: 22.0,
-                          ),
-                        ),
-
-                        const SizedBox(width: 8.0),
-
-                        // Send / Share Button
-                        Container(
-                          width: 48.0,
-                          height: 48.0,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.15),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.25),
-                              width: 1.0,
-                            ),
-                          ),
-                          child: const Icon(
-                            Iconsax.send_1,
-                            color: UColors.softWhite,
-                            size: 20.0,
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
                 ),
               ],
