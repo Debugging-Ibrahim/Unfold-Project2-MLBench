@@ -374,7 +374,9 @@ class _UPostCardState extends State<UPostCard> {
                 // Comment Button
                 GestureDetector(
                   onTap: () {
-                    UCommentModalSheet.show(context, post);
+                    UCommentModalSheet.show(context, post, onCommentPosted: () {
+                      if (mounted) setState(() => _commentsCount++);
+                    });
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),

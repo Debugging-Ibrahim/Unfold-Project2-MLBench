@@ -13,16 +13,18 @@ class UCommentModalSheet extends StatefulWidget {
   const UCommentModalSheet({
     super.key,
     required this.post,
+    this.onCommentPosted,
   });
 
   final UPostData post;
+  final VoidCallback? onCommentPosted;
 
-  static void show(BuildContext context, UPostData post) {
+  static void show(BuildContext context, UPostData post, {VoidCallback? onCommentPosted}) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => UCommentModalSheet(post: post),
+      builder: (context) => UCommentModalSheet(post: post, onCommentPosted: onCommentPosted),
     );
   }
 
@@ -63,6 +65,7 @@ class _UCommentModalSheetState extends State<UCommentModalSheet> {
       await UPostRepository.instance.addComment(widget.post.id, comment);
 
       _commentController.clear();
+      widget.onCommentPosted?.call(); // notify PostCard to increment counter
       setState(() {
         _isSubmitting = false;
       });
