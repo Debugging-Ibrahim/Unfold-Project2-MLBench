@@ -44,6 +44,16 @@ class UUserModel {
   String get fullName => '$firstName $lastName'.trim();
   String get handle => username.startsWith('@') ? username : '@$username';
 
+  /// Returns uppercase initials from first and last name (e.g. "JD" for John Doe)
+  String get initials {
+    final first = firstName.trim();
+    final last = lastName.trim();
+    if (first.isEmpty && last.isEmpty) return username.isNotEmpty ? username[0].toUpperCase() : 'U';
+    if (last.isEmpty) return first[0].toUpperCase();
+    return '${first[0]}${last[0]}'.toUpperCase();
+  }
+
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,
