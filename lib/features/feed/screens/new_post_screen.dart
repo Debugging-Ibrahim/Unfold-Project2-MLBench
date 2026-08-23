@@ -266,10 +266,34 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
-      backgroundColor: UColors.background, // Big Stone #141D38
-      body: SafeArea(
-        child: Column(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final hasContent = _selectedImagePath != null || _captionController.text.isNotEmpty;
+        if (!hasContent) {
+          Get.back();
+          return;
+        }
+        final confirm = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: UColors.surface,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            title: const Text('Discard Post?', style: TextStyle(fontFamily: 'Manrope', fontWeight: FontWeight.w800, color: UColors.softWhite)),
+            content: const Text('Your photo and caption will be lost.', style: TextStyle(fontFamily: 'Manrope', color: UColors.coolGray)),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep Editing', style: TextStyle(color: UColors.brightSun, fontFamily: 'Manrope'))),
+              TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Discard', style: TextStyle(color: UColors.dustyBlue, fontFamily: 'Manrope'))),
+            ],
+          ),
+        );
+        if (confirm == true && context.mounted) Get.back();
+      },
+      child: Scaffold(
+        backgroundColor: UColors.background, // Big Stone #141D38
+        body: SafeArea(
+          child: Column(
           children: [
             // ── 1. Top Bar (Close Button, Title, Publish Pill Button) ──
             Padding(
@@ -563,6 +587,7 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
               ),
             ),
           ],
+        ),
         ),
       ),
     );
