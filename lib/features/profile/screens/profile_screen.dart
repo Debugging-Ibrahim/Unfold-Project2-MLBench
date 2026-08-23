@@ -5,11 +5,11 @@ import '../../../common/widgets/user_avatar.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
 import '../../../utils/constants/text_strings.dart';
-import '../../../utils/popups/snackbars.dart';
 import '../../auth/controllers/user_controller.dart';
 import '../../navigation/controllers/nav_controller.dart';
 import '../controllers/profile_controller.dart';
 import 'edit_profile_screen.dart';
+import 'manage_profile_screen.dart';
 
 /// ProfileScreen: Glassmorphic Bento Grid & Creator Identity (Tab 4 of 4)
 class ProfileScreen extends StatelessWidget {
@@ -53,7 +53,7 @@ class ProfileScreen extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
             padding: const EdgeInsets.only(
               top: 12.0,
-              bottom: 110.0, // Clearance for floating bottom navbar
+              bottom: 160.0, // Clearance for floating bottom navbar + account action buttons
             ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,53 +92,22 @@ class ProfileScreen extends StatelessWidget {
                             );
                           }),
 
-                          // Top-Right Quick Action Icons (Share, Settings)
-                          Row(
-                            children: [
-                              GestureDetector(
-                                onTap: () {
-                                  USnackbars.showSuccess(
-                                    title: UTexts.share,
-                                    message: 'Profile link copied to clipboard.',
-                                  );
-                                },
-                                child: Container(
-                                  width: 42.0,
-                                  height: 42.0,
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: UColors.background,
-                                  ),
-                                  child: const Icon(
-                                    Iconsax.share,
-                                    color: UColors.softWhite,
-                                    size: 18.0,
-                                  ),
-                                ),
+                          // Settings Icon only (Share removed)
+                          GestureDetector(
+                            onTap: () => Get.to(() => const UManageProfileScreen()),
+                            child: Container(
+                              width: 42.0,
+                              height: 42.0,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: UColors.background,
                               ),
-                              const SizedBox(width: 8.0),
-                              GestureDetector(
-                                onTap: () {
-                                  USnackbars.showSuccess(
-                                    title: UTexts.settings,
-                                    message: 'Settings panel will open.',
-                                  );
-                                },
-                                child: Container(
-                                  width: 42.0,
-                                  height: 42.0,
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: UColors.background,
-                                  ),
-                                  child: const Icon(
-                                    Iconsax.setting_2,
-                                    color: UColors.softWhite,
-                                    size: 18.0,
-                                  ),
-                                ),
+                              child: const Icon(
+                                Iconsax.setting_2,
+                                color: UColors.softWhite,
+                                size: 18.0,
                               ),
-                            ],
+                            ),
                           ),
                         ],
                       ),
