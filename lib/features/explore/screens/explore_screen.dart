@@ -193,21 +193,60 @@ class UExploreScreen extends StatelessWidget {
                               if (controller.searchQuery.value.isNotEmpty) {
                                 return IconButton(
                                   icon: const Icon(Icons.close, color: UColors.coolGray, size: 18),
-                                  onPressed: () {
-                                    controller.searchUsers('');
-                                  },
+                                  onPressed: () => controller.searchUsers(''),
                                 );
                               }
-                              return Container(
-                                margin: const EdgeInsets.all(6.0),
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: UColors.background,
-                                ),
-                                child: const Icon(
-                                  Iconsax.setting_5,
-                                  color: UColors.brightSun,
-                                  size: 16,
+                              // Filter icon — opens category picker bottom sheet
+                              return GestureDetector(
+                                onTap: () {
+                                  showModalBottomSheet(
+                                    context: context,
+                                    backgroundColor: UColors.surface,
+                                    useSafeArea: true,
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                                    ),
+                                    builder: (ctx) => Container(
+                                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: UColors.coolGray.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(2)))),
+                                          const SizedBox(height: 16),
+                                          const Text('Filter by Category', style: TextStyle(fontFamily: 'Manrope', fontSize: 18, fontWeight: FontWeight.w800, color: UColors.softWhite)),
+                                          const SizedBox(height: 16),
+                                          Wrap(
+                                            spacing: 10,
+                                            runSpacing: 10,
+                                            children: controller.categories.map((cat) {
+                                              return Obx(() {
+                                                final sel = controller.selectedCategory.value == cat;
+                                                return GestureDetector(
+                                                  onTap: () { controller.selectCategory(cat); Navigator.pop(ctx); },
+                                                  child: AnimatedContainer(
+                                                    duration: const Duration(milliseconds: 200),
+                                                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                                                    decoration: BoxDecoration(
+                                                      color: sel ? UColors.brightSun : UColors.background,
+                                                      borderRadius: BorderRadius.circular(20),
+                                                      border: sel ? null : Border.all(color: UColors.softWhite.withValues(alpha: 0.15)),
+                                                    ),
+                                                    child: Text(cat, style: TextStyle(fontFamily: 'Manrope', fontSize: 13, fontWeight: sel ? FontWeight.w700 : FontWeight.w500, color: sel ? UColors.background : UColors.softWhite)),
+                                                  ),
+                                                );
+                                              });
+                                            }).toList(),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Container(
+                                  margin: const EdgeInsets.all(6.0),
+                                  decoration: const BoxDecoration(shape: BoxShape.circle, color: UColors.background),
+                                  child: const Icon(Iconsax.setting_5, color: UColors.brightSun, size: 16),
                                 ),
                               );
                             }),
@@ -335,9 +374,14 @@ class UExploreScreen extends StatelessWidget {
                           crossAxisCount: 2,
                           mainAxisSpacing: 16.0,
                           crossAxisSpacing: 16.0,
-                          itemCount: exploreItems.length,
+                          itemCount: exploreItems
+                              .where((item) => controller.selectedCategory.value == 'All' || item.category == controller.selectedCategory.value)
+                              .length,
                           itemBuilder: (context, index) {
-                            final item = exploreItems[index];
+                            final filtered = exploreItems
+                                .where((item) => controller.selectedCategory.value == 'All' || item.category == controller.selectedCategory.value)
+                                .toList();
+                            final item = filtered[index];
 
                             return Container(
                               height: item.height,
