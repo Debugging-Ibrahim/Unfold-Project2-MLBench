@@ -1,6 +1,8 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
 import '../../../utils/constants/text_strings.dart';
@@ -146,41 +148,56 @@ class USignupProfileScreen extends StatelessWidget {
 
                         const SizedBox(width: 12.0),
 
-                        // Right Column: Circular Profile Photo Upload Target
+                        // Right Column: Circular Profile Photo Upload with live preview
                         Column(
                           children: [
                             GestureDetector(
-                              onTap: () {
-                                Get.snackbar(
-                                  'Profile Photo',
-                                  'Photo upload options will open.',
-                                  snackPosition: SnackPosition.BOTTOM,
-                                  backgroundColor: UColors.surfaceElevated,
-                                  colorText: UColors.softWhite,
+                              onTap: () async {
+                                final picker = ImagePicker();
+                                final picked = await picker.pickImage(
+                                  source: ImageSource.gallery,
+                                  imageQuality: 85,
                                 );
+                                if (picked != null) {
+                                  controller.profileImagePath.value = picked.path;
+                                }
                               },
-                              child: Container(
-                                width: 58.0,
-                                height: 58.0,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color:
-                                      UColors.background, // Big Stone #141D38
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:
-                                          Colors.black.withValues(alpha: 0.3),
-                                      blurRadius: 10.0,
-                                      offset: const Offset(0, 4),
+                              child: Obx(() {
+                                final path = controller.profileImagePath.value;
+                                return Container(
+                                  width: 64.0,
+                                  height: 64.0,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: UColors.background,
+                                    border: Border.all(
+                                      color: path != null
+                                          ? UColors.brightSun
+                                          : UColors.background.withValues(alpha: 0.5),
+                                      width: 2.5,
                                     ),
-                                  ],
-                                ),
-                                child: const Icon(
-                                  Iconsax.user_add,
-                                  color: UColors.brightSun,
-                                  size: 26.0,
-                                ),
-                              ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(alpha: 0.3),
+                                        blurRadius: 10.0,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: ClipOval(
+                                    child: path != null
+                                        ? Image.file(
+                                            File(path),
+                                            fit: BoxFit.cover,
+                                          )
+                                        : const Icon(
+                                            Iconsax.user_add,
+                                            color: UColors.brightSun,
+                                            size: 28.0,
+                                          ),
+                                  ),
+                                );
+                              }),
                             ),
                             const SizedBox(height: 4.0),
                             const SizedBox(
