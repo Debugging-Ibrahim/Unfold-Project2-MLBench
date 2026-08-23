@@ -40,34 +40,35 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: UColors.surface,
+      useSafeArea: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.0)),
       ),
       builder: (context) {
-        return SafeArea(
-          child: Container(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 40.0,
-                  height: 4.0,
-                  decoration: BoxDecoration(
-                    color: UColors.coolGray.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(2.0),
-                  ),
+        return Container(
+          padding: const EdgeInsets.fromLTRB(20.0, 12.0, 20.0, 20.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Single drag handle
+              Container(
+                width: 40.0,
+                height: 4.0,
+                decoration: BoxDecoration(
+                  color: UColors.coolGray.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(2.0),
                 ),
-                const SizedBox(height: 16.0),
-                const Text(
-                  'Select Photo Source',
-                  style: TextStyle(
-                    fontFamily: 'Boldonse',
-                    fontSize: 18.0,
-                    color: UColors.softWhite,
-                  ),
+              ),
+              const SizedBox(height: 16.0),
+              const Text(
+                'Select Photo Source',
+                style: TextStyle(
+                  fontFamily: 'Boldonse',
+                  fontSize: 18.0,
+                  color: UColors.softWhite,
                 ),
-                const SizedBox(height: 20.0),
+              ),
+              const SizedBox(height: 20.0),
                 Row(
                   children: [
                     Expanded(
@@ -139,10 +140,9 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
                 ),
               ],
             ),
-          ),
-        );
-      },
-    );
+          );
+        },
+      );
   }
 
   /// Pick image from chosen source (Camera or Gallery)
