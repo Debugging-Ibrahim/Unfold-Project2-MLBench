@@ -3,11 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../utils/constants/colors.dart';
 
-/// UUserAvatar: Universal avatar widget supporting asset paths, local File paths (gallery), and network URLs.
+/// UUserAvatar: Universal avatar widget supporting:
+/// - Asset image paths (assets/...)
+/// - Local File paths (gallery picks)
+/// - Network URLs (https://...)
+/// - Name Initials fallback (if imagePath is empty)
 class UUserAvatar extends StatelessWidget {
   const UUserAvatar({
     super.key,
     required this.imagePath,
+    this.initials,
     this.size = 80.0,
     this.borderWidth = 2.0,
     this.borderColor = UColors.brightSun,
@@ -15,6 +20,7 @@ class UUserAvatar extends StatelessWidget {
   });
 
   final String imagePath;
+  final String? initials; // e.g. "JD" for John Doe
   final double size;
   final double borderWidth;
   final Color borderColor;
@@ -37,45 +43,63 @@ class UUserAvatar extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(size / 2),
-        child: _buildAvatarImage(imagePath),
+        child: _buildAvatarContent(),
       ),
     );
   }
 
-  Widget _buildAvatarImage(String path) {
-    if (path.isEmpty) {
-      return _buildFallbackIcon();
+  Widget _buildAvatarContent() {
+    if (imagePath.isEmpty) {
+      return _buildInitialsOrIcon();
     }
 
-    if (path.startsWith('http://') || path.startsWith('https://')) {
+    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
       return Image.network(
-        path,
+        imagePath,
         fit: BoxFit.cover,
         gaplessPlayback: true,
-        errorBuilder: (context, error, stackTrace) => _buildFallbackIcon(),
+        errorBuilder: (context, error, stackTrace) => _buildInitialsOrIcon(),
       );
-    } else if (path.startsWith('assets/')) {
+    } else if (imagePath.startsWith('assets/')) {
       return Image.asset(
-        path,
+        imagePath,
         fit: BoxFit.cover,
         gaplessPlayback: true,
-        errorBuilder: (context, error, stackTrace) => _buildFallbackIcon(),
+        errorBuilder: (context, error, stackTrace) => _buildInitialsOrIcon(),
       );
     } else {
-      final file = File(path);
+      final file = File(imagePath);
       if (file.existsSync()) {
         return Image.file(
           file,
           fit: BoxFit.cover,
           gaplessPlayback: true,
-          errorBuilder: (context, error, stackTrace) => _buildFallbackIcon(),
+          errorBuilder: (context, error, stackTrace) => _buildInitialsOrIcon(),
         );
       }
-      return _buildFallbackIcon();
+      return _buildInitialsOrIcon();
     }
   }
 
-  Widget _buildFallbackIcon() {
+  Widget _buildInitialsOrIcon() {
+    final text = initials?.trim() ?? '';
+    if (text.isNotEmpty) {
+      return Container(
+        color: UColors.surface,
+        child: Center(
+          child: Text(
+            text.toUpperCase(),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: size * 0.32,
+              fontWeight: FontWeight.w800,
+              color: UColors.brightSun,
+              letterSpacing: 1.0,
+            ),
+          ),
+        ),
+      );
+    }
     return Container(
       color: UColors.surface,
       child: Icon(
