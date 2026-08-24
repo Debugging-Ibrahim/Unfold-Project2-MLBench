@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 
@@ -212,5 +213,95 @@ class UPostRepository extends GetxController {
         .map((snapshot) => snapshot.docs
             .map((doc) => UPostModel.fromMap(doc.data(), doc.id))
             .toList());
+  }
+
+  /// Real-time stream of posts from a specific set of user IDs (the current user's following list).
+  ///
+  /// Firestore `whereIn` is capped at 30 items. For lists larger than 30, the query is chunked
+  /// and streams merged client-side, then sorted descending by createdAt.
+  ///
+  /// Returns an empty stream if [followingIds] is empty — caller shows FeedEmptyState.
+  Stream<List<UPostModel>> streamFollowingPosts(List<String> followingIds) {
+    if (followingIds.isEmpty) {
+      return const Stream.empty();
+    }
+
+    // Chunk into batches of 30 (Firestore whereIn limit)
+    final chunks = <List<String>>[];
+    for (var i = 0; i < followingIds.length; i += 30) {
+      chunks.add(followingIds.sublist(
+        i,
+        i + 30 > followingIds.length ? followingIds.length : i + 30,
+      ));
+    }
+
+    // One stream per chunk
+    final streams = chunks.map((chunk) {
+      return _db
+          .collection('posts')
+          .where('authorId', whereIn: chunk)
+          .orderBy('createdAt', descending: true)
+          .snapshots()
+          .map((snap) => snap.docs
+              .map((doc) => UPostModel.fromMap(doc.data(), doc.id))
+              .toList());
+    }).toList();
+
+    if (streams.length == 1) return streams.first;
+
+    // Merge multiple chunk streams into one sorted list using StreamBuilder-compatible combiner
+    return _mergePostStreams(streams);
+  }
+
+  /// Combines multiple post-list streams into one stream, merging and sorting by createdAt desc.
+  Stream<List<UPostModel>> _mergePostStreams(List<Stream<List<UPostModel>>> streams) {
+    // Use an async* generator with a broadcast stream controller to merge N streams
+    final controller = StreamController<List<UPostModel>>.broadcast();
+    final latestResults = List<List<UPostModel>>.filled(streams.length, []);
+    var completedCount = 0;
+
+    for (var i = 0; i < streams.length; i++) {
+      final index = i;
+      streams[i].listen(
+        (data) {
+          latestResults[index] = data;
+          // Emit combined sorted list every time any chunk updates
+          final combined = latestResults.expand((list) => list).toList()
+            ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          controller.add(combined);
+        },
+        onError: controller.addError,
+        onDone: () {
+          completedCount++;
+          if (completedCount == streams.length) controller.close();
+        },
+      );
+    }
+
+    return controller.stream;
+  }
+
+  /// One-shot fetch of posts from a specific set of user IDs (chunked, same as stream version).
+  Future<List<UPostModel>> fetchFollowingPosts(List<String> followingIds) async {
+    if (followingIds.isEmpty) return [];
+    try {
+      final results = <UPostModel>[];
+      for (var i = 0; i < followingIds.length; i += 30) {
+        final chunk = followingIds.sublist(
+          i,
+          i + 30 > followingIds.length ? followingIds.length : i + 30,
+        );
+        final snap = await _db
+            .collection('posts')
+            .where('authorId', whereIn: chunk)
+            .orderBy('createdAt', descending: true)
+            .get();
+        results.addAll(snap.docs.map((doc) => UPostModel.fromMap(doc.data(), doc.id)));
+      }
+      results.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return results;
+    } catch (_) {
+      return [];
+    }
   }
 }
