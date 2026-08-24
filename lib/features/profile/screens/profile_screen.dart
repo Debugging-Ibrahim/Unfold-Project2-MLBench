@@ -167,26 +167,25 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(height: 16.0),
 
                       // Edit Profile Button
-                      SizedBox(
-                        width: double.infinity,
-                        height: 48.0,
-                        child: ElevatedButton(
-                          onPressed: () => Get.to(() => const UEditProfileScreen()),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: UColors.brightSun,
-                            foregroundColor: UColors.background,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(24.0),
-                            ),
+                      GestureDetector(
+                        onTap: () => Get.to(() => const UEditProfileScreen()),
+                        child: Container(
+                          width: double.infinity,
+                          height: 48.0,
+                          decoration: BoxDecoration(
+                            color: UColors.brightSun,
+                            borderRadius: BorderRadius.circular(24.0),
                           ),
-                          child: const Text(
-                            UTexts.editProfile,
-                            style: TextStyle(
-                              fontFamily: 'Manrope',
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
-                              color: UColors.background,
+                          child: const Center(
+                            child: Text(
+                              'Edit Profile',
+                              style: TextStyle(
+                                fontFamily: 'Manrope',
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                                color: UColors.background,
+                                letterSpacing: 0,
+                              ),
                             ),
                           ),
                         ),
