@@ -6,12 +6,14 @@ import '../../../common/widgets/user_avatar.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
 import '../../../utils/popups/snackbars.dart';
+import '../../explore/screens/public_profile_screen.dart';
 import 'comment_modal_sheet.dart';
 import '../controllers/post_card_controller.dart';
 
 /// Data model passed into each [UPostCard].
 class UPostData {
   final String id;
+  final String authorId; // Firestore uid of the post author — used for avatar tap → public profile
   final String userName;
   final String userHandle;
   final String userAvatar;
@@ -25,6 +27,7 @@ class UPostData {
 
   const UPostData({
     required this.id,
+    this.authorId = '', // optional with default '' for seeded/local posts
     required this.userName,
     required this.userHandle,
     required this.userAvatar,
@@ -98,11 +101,17 @@ class UPostCard extends StatelessWidget {
             padding: const EdgeInsets.all(14.0),
             child: Row(
               children: [
-                UUserAvatar(
-                  imagePath: postData.userAvatar,
-                  size: 38.0,
-                  borderWidth: 2.0,
-                  showBorder: true,
+                // Avatar — tappable → author's public profile
+                GestureDetector(
+                  onTap: postData.authorId.isNotEmpty
+                      ? () => _openPublicProfile(postData)
+                      : null,
+                  child: UUserAvatar(
+                    imagePath: postData.userAvatar,
+                    size: 38.0,
+                    borderWidth: 2.0,
+                    showBorder: true,
+                  ),
                 ),
                 const SizedBox(width: 10.0),
                 Expanded(
@@ -347,6 +356,14 @@ class UPostCard extends StatelessWidget {
       leading: Icon(icon, color: UColors.softWhite, size: 22),
       title: Text(label, style: const TextStyle(fontFamily: 'Manrope', fontSize: 14.5, fontWeight: FontWeight.w600, color: UColors.softWhite)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+    );
+  }
+
+  /// Navigate to the post author's public profile screen.
+  void _openPublicProfile(UPostData post) {
+    Get.to(
+      () => UPublicProfileScreen(userId: post.authorId),
+      transition: Transition.rightToLeft,
     );
   }
 }

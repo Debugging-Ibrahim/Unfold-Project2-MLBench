@@ -10,8 +10,6 @@ import '../../../utils/popups/snackbars.dart';
 ///
 /// Tagged with post.id so each card in a list gets its own isolated instance.
 /// No StatefulWidget or setState — all UI state is Rx and consumed via Obx.
-///
-/// Issue D fix: replaces the setState-based StatefulWidget pattern in UPostCard.
 class PostCardController extends GetxController {
   PostCardController({
     required this.postId,
@@ -31,7 +29,7 @@ class PostCardController extends GetxController {
   final RxInt likesCount;
   final RxInt commentsCount;
 
-  /// Toggles the like state and fires the Firestore write.
+  /// Toggles the like state and fires the Firestore write with optimistic revert on error.
   Future<void> toggleLike() async {
     isLiked.value = !isLiked.value;
     likesCount.value += isLiked.value ? 1 : -1;
