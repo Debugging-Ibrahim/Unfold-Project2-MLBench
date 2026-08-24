@@ -198,25 +198,39 @@ class ProfileScreen extends StatelessWidget {
 
               const SizedBox(height: 20.0),
 
-              // ── 2. Interest Badges Row ──
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  child: Row(
-                    children: [
-                      _buildInterestBadge('Photography'),
-                      const SizedBox(width: 8.0),
-                      _buildInterestBadge('Art'),
-                      const SizedBox(width: 8.0),
-                      _buildInterestBadge('Travel'),
-                      const SizedBox(width: 8.0),
-                      _buildInterestBadge('Fitness'),
-                    ],
+              // ── 2. Post Category Filter Chips (Posts tab only) ──
+              Obx(() {
+                if (controller.selectedTab.value != 0) return const SizedBox.shrink();
+                return SizedBox(
+                  height: 38,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    itemCount: controller.postCategories.length,
+                    itemBuilder: (context, i) {
+                      final cat = controller.postCategories[i];
+                      return Obx(() {
+                        final sel = controller.selectedPostFilter.value == cat;
+                        return GestureDetector(
+                          onTap: () => controller.selectPostFilter(cat),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            margin: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: sel ? UColors.brightSun : UColors.surface,
+                              borderRadius: BorderRadius.circular(20),
+                              border: sel ? null : Border.all(color: UColors.softWhite.withValues(alpha: 0.1)),
+                            ),
+                            child: Text(cat, style: TextStyle(fontFamily: 'Manrope', fontSize: 12.5, fontWeight: sel ? FontWeight.w700 : FontWeight.w500, color: sel ? UColors.background : UColors.softWhite)),
+                          ),
+                        );
+                      });
+                    },
                   ),
-                ),
-              ),
+                );
+              }),
 
               const SizedBox(height: 20.0),
 
@@ -320,42 +334,6 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
               ),
-
-              const SizedBox(height: 12.0),
-
-              // ── Category Filter Chips (Posts tab only) ──
-              Obx(() {
-                if (controller.selectedTab.value != 0) return const SizedBox.shrink();
-                return SizedBox(
-                  height: 38,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    itemCount: controller.postCategories.length,
-                    itemBuilder: (context, i) {
-                      final cat = controller.postCategories[i];
-                      return Obx(() {
-                        final sel = controller.selectedPostFilter.value == cat;
-                        return GestureDetector(
-                          onTap: () => controller.selectPostFilter(cat),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            margin: const EdgeInsets.only(right: 8),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: sel ? UColors.brightSun : UColors.surface,
-                              borderRadius: BorderRadius.circular(20),
-                              border: sel ? null : Border.all(color: UColors.softWhite.withValues(alpha: 0.1)),
-                            ),
-                            child: Text(cat, style: TextStyle(fontFamily: 'Manrope', fontSize: 12.5, fontWeight: sel ? FontWeight.w700 : FontWeight.w500, color: sel ? UColors.background : UColors.softWhite)),
-                          ),
-                        );
-                      });
-                    },
-                  ),
-                );
-              }),
 
                            // ── 4. Live Firestore Photo Grid ──
               // ── Issue C fix: IndexedStack keeps BOTH tab children permanently mounted. ──
@@ -649,30 +627,6 @@ class ProfileScreen extends StatelessWidget {
       width: 1.0,
       height: 24.0,
       color: UColors.softWhite.withValues(alpha: 0.15),
-    );
-  }
-
-  /// Interest Pill Badge Helper
-  Widget _buildInterestBadge(String title) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
-      decoration: BoxDecoration(
-        color: UColors.surface, // Blue Slate #222D49
-        borderRadius: BorderRadius.circular(16.0),
-        border: Border.all(
-          color: UColors.brightSun.withValues(alpha: 0.3),
-          width: 1.0,
-        ),
-      ),
-      child: Text(
-        '#$title',
-        style: const TextStyle(
-          fontFamily: 'Manrope',
-          fontSize: 12.0,
-          fontWeight: FontWeight.w600,
-          color: UColors.brightSun,
-        ),
-      ),
     );
   }
 }
