@@ -10,214 +10,232 @@ import '../controllers/public_profile_controller.dart';
 
 /// UPublicProfileScreen: StatelessWidget public profile viewer.
 ///
-/// All state (live user data, follow-toggle reactivity) lives in
-/// [PublicProfileController], tagged per [user.id] to prevent cross-user
-/// stale-instance reads. The widget itself holds no mutable state.
-///
-/// Navigation call site:
-///   Get.put(PublicProfileController(userId: u.id, snapshot: u), tag: u.id);
-///   Get.to(() => UPublicProfileScreen(userId: u.id));
+/// All state (live user data) lives in [PublicProfileController], tagged per [userId].
+/// Issue F: Refined UI — stat row, card-based header, strong type hierarchy, no gradients.
 class UPublicProfileScreen extends StatelessWidget {
   const UPublicProfileScreen({super.key, required this.userId});
 
-  /// The target user's UID — used to look up the tagged controller instance.
   final String userId;
 
   @override
   Widget build(BuildContext context) {
-    // Find the controller instance scoped to THIS userId. It was put() at the
-    // call site before navigation, tagged with the same userId.
     final controller = Get.find<PublicProfileController>(tag: userId);
 
     return Scaffold(
       backgroundColor: UColors.background,
       body: CustomScrollView(
         slivers: [
-          // ── App Bar with Back Button ──
+          // ── App Bar ──
           SliverAppBar(
-            expandedHeight: 180,
             pinned: true,
             backgroundColor: UColors.surface,
             leading: IconButton(
               icon: const Icon(Icons.arrow_back_ios_new_rounded, color: UColors.softWhite, size: 20),
               onPressed: () => Get.back(),
             ),
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [UColors.surface, UColors.background],
-                  ),
-                ),
+            title: Obx(() => Text(
+              controller.liveUser.value.handle,
+              style: const TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: UColors.softWhite,
               ),
-            ),
+            )),
           ),
 
-          // ── Profile Header — Obx drives live bio/name/avatar from controller ──
+          // ── Profile Header ──
           SliverToBoxAdapter(
             child: Obx(() {
               final user = controller.liveUser.value;
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const SizedBox(height: 8),
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 20),
 
-                    // Avatar — reads from liveUser; updates when onInit() fetch completes
-                    UUserAvatar(
-                      imagePath: user.profilePicUrl,
-                      initials: user.initials,
-                      size: 84,
-                      borderWidth: 3,
-                      borderColor: UColors.brightSun,
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // Name
-                    Text(
-                      user.fullName.isNotEmpty ? user.fullName : user.username,
-                      style: const TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: UColors.softWhite,
-                      ),
-                    ),
-
-                    const SizedBox(height: 4),
-
-                    // Handle
-                    Text(
-                      user.handle,
-                      style: const TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: UColors.brightSun,
-                      ),
-                    ),
-
-                    if (user.bio.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        user.bio,
-                        style: const TextStyle(
-                          fontFamily: 'Manrope',
-                          fontSize: 13.5,
-                          color: UColors.coolGray,
-                          height: 1.4,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-
-                    const SizedBox(height: 20),
-
-                    // Follow / Unfollow Button — nested Obx for logged-in user state
-                    Obx(() {
-                      final currentUser = UserController.instance.user.value;
-                      final targetUser = controller.liveUser.value;
-                      final isFollowing = currentUser.following.contains(targetUser.id);
-                      return GestureDetector(
-                        onTap: () async {
-                          if (isFollowing) {
-                            final confirm = await _showUnfollowSheet(context, targetUser);
-                            if (confirm == true) {
-                              await UUserRepository.instance.unfollowUser(currentUser.id, targetUser.id);
-                              final updated = List<String>.from(currentUser.following)..remove(targetUser.id);
-                              UserController.instance.updateUserProfile(
-                                UUserModel(
-                                  id: currentUser.id,
-                                  username: currentUser.username,
-                                  firstName: currentUser.firstName,
-                                  lastName: currentUser.lastName,
-                                  gender: currentUser.gender,
-                                  dob: currentUser.dob,
-                                  address: currentUser.address,
-                                  bio: currentUser.bio,
-                                  profilePicUrl: currentUser.profilePicUrl,
-                                  interests: currentUser.interests,
-                                  following: updated,
-                                  followers: currentUser.followers,
-                                  savedPosts: currentUser.savedPosts,
-                                  postCount: currentUser.postCount,
-                                  followersCount: currentUser.followersCount,
-                                  followingCount: updated.length,
-                                  createdAt: currentUser.createdAt,
-                                ),
-                              );
-                            }
-                          } else {
-                            await UUserRepository.instance.followUser(currentUser.id, targetUser.id);
-                            final updated = List<String>.from(currentUser.following)..add(targetUser.id);
-                            UserController.instance.updateUserProfile(
-                              UUserModel(
-                                id: currentUser.id,
-                                username: currentUser.username,
-                                firstName: currentUser.firstName,
-                                lastName: currentUser.lastName,
-                                gender: currentUser.gender,
-                                dob: currentUser.dob,
-                                address: currentUser.address,
-                                bio: currentUser.bio,
-                                profilePicUrl: currentUser.profilePicUrl,
-                                interests: currentUser.interests,
-                                following: updated,
-                                followers: currentUser.followers,
-                                savedPosts: currentUser.savedPosts,
-                                postCount: currentUser.postCount,
-                                followersCount: currentUser.followersCount,
-                                followingCount: updated.length,
-                                createdAt: currentUser.createdAt,
-                              ),
-                            );
-                          }
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
-                          decoration: BoxDecoration(
-                            color: isFollowing ? UColors.background : UColors.brightSun,
-                            borderRadius: BorderRadius.circular(24),
-                            border: isFollowing
-                                ? Border.all(color: UColors.brightSun.withValues(alpha: 0.5))
-                                : null,
+                  // ── Identity Card (Avatar + Name + Bio + Stats + Follow) ──
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(24.0),
+                      decoration: BoxDecoration(
+                        color: UColors.surface,
+                        borderRadius: BorderRadius.circular(28.0),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.28),
+                            blurRadius: 18,
+                            offset: const Offset(0, 6),
                           ),
-                          child: Text(
-                            isFollowing ? 'Following' : 'Follow',
-                            style: TextStyle(
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          // Avatar
+                          UUserAvatar(
+                            imagePath: user.profilePicUrl,
+                            initials: user.initials,
+                            size: 96,
+                            borderWidth: 3,
+                            borderColor: UColors.brightSun,
+                          ),
+                          const SizedBox(height: 16),
+
+                          // Full Name
+                          Text(
+                            user.fullName.isNotEmpty ? user.fullName : user.username,
+                            style: const TextStyle(
                               fontFamily: 'Manrope',
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: isFollowing ? UColors.brightSun : UColors.background,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                              color: UColors.softWhite,
+                              letterSpacing: -0.3,
                             ),
                           ),
-                        ),
-                      );
-                    }),
+                          const SizedBox(height: 4),
 
-                    const SizedBox(height: 32),
-
-                    // Interests chips — driven by liveUser from outer Obx
-                    if (user.interests.isNotEmpty) ...[
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Interests',
-                          style: const TextStyle(
-                            fontFamily: 'Manrope',
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: UColors.softWhite,
+                          // Handle
+                          Text(
+                            user.handle,
+                            style: const TextStyle(
+                              fontFamily: 'Manrope',
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: UColors.brightSun,
+                            ),
                           ),
+
+                          if (user.bio.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              user.bio,
+                              style: const TextStyle(
+                                fontFamily: 'Manrope',
+                                fontSize: 13.5,
+                                color: UColors.coolGray,
+                                height: 1.5,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+
+                          const SizedBox(height: 20),
+
+                          // ── Stat Row: Posts / Followers / Following ──
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              _statCell('Posts', '${user.postCount}'),
+                              _statDivider(),
+                              _statCell('Followers', '${user.followersCount}'),
+                              _statDivider(),
+                              _statCell('Following', '${user.followingCount}'),
+                            ],
+                          ),
+
+                          const SizedBox(height: 20),
+
+                          // ── Follow / Unfollow — full-width pill button ──
+                          Obx(() {
+                            final currentUser = UserController.instance.user.value;
+                            final targetUser = controller.liveUser.value;
+                            final isFollowing = currentUser.following.contains(targetUser.id);
+
+                            return GestureDetector(
+                              onTap: () async {
+                                if (isFollowing) {
+                                  final confirm = await _showUnfollowSheet(context, targetUser);
+                                  if (confirm == true) {
+                                    await UUserRepository.instance.unfollowUser(currentUser.id, targetUser.id);
+                                    final updated = List<String>.from(currentUser.following)..remove(targetUser.id);
+                                    UserController.instance.updateUserProfile(
+                                      UUserModel(
+                                        id: currentUser.id, username: currentUser.username,
+                                        firstName: currentUser.firstName, lastName: currentUser.lastName,
+                                        gender: currentUser.gender, dob: currentUser.dob,
+                                        address: currentUser.address, bio: currentUser.bio,
+                                        profilePicUrl: currentUser.profilePicUrl,
+                                        interests: currentUser.interests,
+                                        following: updated, followers: currentUser.followers,
+                                        savedPosts: currentUser.savedPosts,
+                                        postCount: currentUser.postCount,
+                                        followersCount: currentUser.followersCount,
+                                        followingCount: updated.length,
+                                        createdAt: currentUser.createdAt,
+                                      ),
+                                    );
+                                  }
+                                } else {
+                                  await UUserRepository.instance.followUser(currentUser.id, targetUser.id);
+                                  final updated = List<String>.from(currentUser.following)..add(targetUser.id);
+                                  UserController.instance.updateUserProfile(
+                                    UUserModel(
+                                      id: currentUser.id, username: currentUser.username,
+                                      firstName: currentUser.firstName, lastName: currentUser.lastName,
+                                      gender: currentUser.gender, dob: currentUser.dob,
+                                      address: currentUser.address, bio: currentUser.bio,
+                                      profilePicUrl: currentUser.profilePicUrl,
+                                      interests: currentUser.interests,
+                                      following: updated, followers: currentUser.followers,
+                                      savedPosts: currentUser.savedPosts,
+                                      postCount: currentUser.postCount,
+                                      followersCount: currentUser.followersCount,
+                                      followingCount: updated.length,
+                                      createdAt: currentUser.createdAt,
+                                    ),
+                                  );
+                                }
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                decoration: BoxDecoration(
+                                  color: isFollowing ? Colors.transparent : UColors.brightSun,
+                                  borderRadius: BorderRadius.circular(24),
+                                  border: isFollowing
+                                      ? Border.all(color: UColors.brightSun.withValues(alpha: 0.45), width: 1.5)
+                                      : null,
+                                ),
+                                child: Text(
+                                  isFollowing ? 'Following' : 'Follow',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: 'Manrope',
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: isFollowing ? UColors.brightSun : UColors.background,
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // ── Interests Chips (below card) ──
+                  if (user.interests.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Text(
+                        'Interests',
+                        style: const TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: UColors.softWhite,
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      Wrap(
+                    ),
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: user.interests.map((interest) => Container(
@@ -231,18 +249,18 @@ class UPublicProfileScreen extends StatelessWidget {
                             interest,
                             style: const TextStyle(
                               fontFamily: 'Manrope',
-                              fontSize: 13,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.w600,
                               color: UColors.softWhite,
                             ),
                           ),
                         )).toList(),
                       ),
-                    ],
-
-                    const SizedBox(height: 40),
+                    ),
                   ],
-                ),
+
+                  const SizedBox(height: 28),
+                ],
               );
             }),
           ),
@@ -263,7 +281,6 @@ class UPublicProfileScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  // Post count badge — keyed to the stable userId, not liveUser
                   StreamBuilder<List<UPostModel>>(
                     stream: UPostRepository.instance.streamUserPosts(userId),
                     builder: (context, snapshot) {
@@ -297,7 +314,30 @@ class UPublicProfileScreen extends StatelessWidget {
             sliver: StreamBuilder<List<UPostModel>>(
               stream: UPostRepository.instance.streamUserPosts(userId),
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
+                // ── Issue A fix: explicit error branch ──
+                // Previously: hasError=true flowed to `data ?? []` → empty → "No posts yet" (wrong)
+                // Now: error is surfaced visibly and logged for diagnosis
+                if (snapshot.hasError) {
+                  debugPrint('[PublicProfile] streamUserPosts error for uid=$userId: ${snapshot.error}');
+                  return const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 40),
+                      child: Center(
+                        child: Column(
+                          children: [
+                            Icon(Iconsax.warning_2, color: UColors.warmCoral, size: 40),
+                            SizedBox(height: 10),
+                            Text(
+                              'Could not load posts',
+                              style: TextStyle(fontFamily: 'Manrope', color: UColors.coolGray, fontSize: 14),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }
+                if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
                   return const SliverToBoxAdapter(
                     child: Center(
                       child: Padding(
@@ -396,6 +436,41 @@ class UPublicProfileScreen extends StatelessWidget {
     );
   }
 
+  // ── Stat cell widget (matches own-profile stat card style) ──
+  static Widget _statCell(String label, String value) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            color: UColors.softWhite,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 11.5,
+            fontWeight: FontWeight.w500,
+            color: UColors.coolGray,
+          ),
+        ),
+      ],
+    );
+  }
+
+  static Widget _statDivider() {
+    return Container(
+      width: 1,
+      height: 32,
+      color: UColors.coolGray.withValues(alpha: 0.2),
+    );
+  }
+
   /// Shows unfollow confirmation bottom sheet.
   Future<bool?> _showUnfollowSheet(BuildContext context, UUserModel user) {
     return showModalBottomSheet<bool>(
@@ -454,7 +529,8 @@ class UPublicProfileScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: UColors.softWhite.withValues(alpha: 0.15)),
                       ),
-                      child: const Text('Cancel', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w600, color: UColors.softWhite)),
+                      child: const Text('Cancel', textAlign: TextAlign.center,
+                        style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w600, color: UColors.softWhite)),
                     ),
                   ),
                 ),
@@ -469,7 +545,8 @@ class UPublicProfileScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: UColors.brightSun.withValues(alpha: 0.4)),
                       ),
-                      child: const Text('Unfollow', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w700, color: UColors.brightSun)),
+                      child: const Text('Unfollow', textAlign: TextAlign.center,
+                        style: TextStyle(fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w700, color: UColors.brightSun)),
                     ),
                   ),
                 ),

@@ -230,7 +230,7 @@ class _UNewPostScreenState extends State<UNewPostScreen> {
         userName: postModel.authorName,
         userHandle: postModel.authorHandle,
         userAvatar: postModel.authorAvatar,
-        timeAgo: 'Just now',
+        timeAgo: 'Just now', // Brand-new post — correctly 'Just now'; recomputed on next feed reload
         postImage: _selectedImagePath!,
         caption: captionText,
         likesCount: '0',

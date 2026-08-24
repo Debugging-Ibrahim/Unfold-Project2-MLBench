@@ -234,7 +234,7 @@ class UPostRepository extends GetxController {
     }
   }
 
-  /// Real-time stream of a specific user's posts
+  /// Real-time stream of a specific user's posts, ordered server-side by createdAt descending.
   Stream<List<UPostModel>> streamUserPosts(String uid) {
     return _db
         .collection('posts')

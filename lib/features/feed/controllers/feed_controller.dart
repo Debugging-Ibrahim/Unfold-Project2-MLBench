@@ -44,7 +44,7 @@ class FeedController extends GetxController {
           userName: p.authorName,
           userHandle: p.authorHandle,
           userAvatar: p.authorAvatar,
-          timeAgo: 'Just now',
+          timeAgo: _relativeTime(p.createdAt), // ─ Issue E fix: dynamic relative time
           postImage: p.imageUrl,
           caption: p.caption,
           likesCount: p.likesCount.toString(),
@@ -128,5 +128,31 @@ class FeedController extends GetxController {
     isLoading.value = true;
     await loadPosts();
     isLoading.value = false;
+  }
+
+  /// Converts an ISO8601 [createdAt] string to a human-readable relative time string.
+  /// Option 2: computed at render/load time, not live-ticked while screen is open.
+  /// Returns '\u2014' for null or unparseable values (never crashes, never returns 'Just now' by default).
+  static String _relativeTime(String createdAt) {
+    if (createdAt.isEmpty) return '\u2014';
+    final posted = DateTime.tryParse(createdAt);
+    if (posted == null) return '\u2014';
+    final diff = DateTime.now().difference(posted);
+    if (diff.inSeconds < 60) return 'Just now';
+    if (diff.inMinutes < 60) {
+      final m = diff.inMinutes;
+      return '$m ${m == 1 ? "min" : "mins"} ago';
+    }
+    if (diff.inHours < 24) {
+      final h = diff.inHours;
+      return '$h ${h == 1 ? "hr" : "hrs"} ago';
+    }
+    if (diff.inDays < 7) {
+      final d = diff.inDays;
+      return '$d ${d == 1 ? "day" : "days"} ago';
+    }
+    // Beyond 7 days — show e.g. "Aug 12"
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return '${months[posted.month - 1]} ${posted.day}';
   }
 }

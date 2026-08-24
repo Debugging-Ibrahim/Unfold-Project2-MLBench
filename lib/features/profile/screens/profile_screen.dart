@@ -357,122 +357,138 @@ class ProfileScreen extends StatelessWidget {
                 );
               }),
 
-              const SizedBox(height: 12.0),
+                           // ── 4. Live Firestore Photo Grid ──
+              // ── Issue C fix: IndexedStack keeps BOTH tab children permanently mounted. ──
+              // Previously: Obx() { if (tab==0) StreamBuilder(...) else Saved() }
+              //   → switching tabs destroyed the StreamBuilder, forcing re-subscription
+              //   → new subscription starts at ConnectionState.waiting → blank → data arrives (flash)
+              // Now: IndexedStack(index: tab) keeps both children alive and subscribed.
+              //   → switching from Saved→Posts shows the Posts grid instantly from cached stream data
+              //   → no re-subscription, no waiting state, no blank gap ever shown
+              Builder(builder: (context) {
+                final uid = UserController.instance.user.value.id;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                  child: Obx(() {
+                    // IndexedStack index drives which tab is VISIBLE — not which is mounted
+                    final tab = controller.selectedTab.value;
+                    return IndexedStack(
+                      index: tab,
+                      children: [
+                        // ── index 0: Posts Tab — bare StreamBuilder, no Obx wrapper needed ──
+                        // StreamBuilder manages its own reactivity via the stream subscription.
+                        // selectedPostFilter filtering is reactive via an inner Obx inside builder.
+                        StreamBuilder<List<UPostModel>>(
+                          stream: UPostRepository.instance.streamUserPosts(uid),
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+                              return const Center(child: Padding(
+                                padding: EdgeInsets.symmetric(vertical: 40),
+                                child: CircularProgressIndicator(color: UColors.brightSun),
+                              ));
+                            }
+                            final allPosts = snapshot.data ?? [];
+                            // Wrap only the filter-dependent content in Obx so selectedPostFilter
+                            // changes rebuild just this subtree — selectedPostFilter.value is read
+                            // directly inside this Obx closure, so GetX tracks it correctly.
+                            return Obx(() {
+                              final posts = controller.selectedPostFilter.value == 'All'
+                                  ? allPosts
+                                  : allPosts.where((p) => p.category == controller.selectedPostFilter.value).toList();
+                              if (posts.isEmpty) {
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 40),
+                                  child: Center(child: Column(
+                                    children: [
+                                      const Icon(Iconsax.gallery, color: UColors.coolGray, size: 44),
+                                      const SizedBox(height: 12),
+                                      const Text('No posts yet', style: TextStyle(fontFamily: 'Manrope', color: UColors.softWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                                      const SizedBox(height: 4),
+                                      Text('Share your first moment!', style: TextStyle(fontFamily: 'Manrope', color: UColors.coolGray.withValues(alpha: 0.7), fontSize: 13)),
+                                    ],
+                                  )),
+                                );
+                              }
+                              return GridView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3, crossAxisSpacing: 8.0, mainAxisSpacing: 8.0, childAspectRatio: 1.0,
+                                ),
+                                itemCount: posts.length,
+                                itemBuilder: (context, index) {
+                                  final post = posts[index];
+                                  return ClipRRect(
+                                    borderRadius: BorderRadius.circular(14.0),
+                                    child: Stack(fit: StackFit.expand, children: [
+                                      Image.network(post.imageUrl, fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => Container(color: UColors.surface, child: const Icon(Iconsax.gallery, color: UColors.coolGray)),
+                                      ),
+                                      Positioned(bottom: 6, right: 6,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.65), borderRadius: BorderRadius.circular(8)),
+                                          child: Row(children: [
+                                            const Icon(Iconsax.heart5, size: 10, color: UColors.warmCoral),
+                                            const SizedBox(width: 3),
+                                            Text('${post.likesCount}', style: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, fontWeight: FontWeight.w600, color: UColors.softWhite)),
+                                          ]),
+                                        ),
+                                      ),
+                                    ]),
+                                  );
+                                },
+                              );
+                            });
+                          },
+                        ),
 
-              // ── 4. Live Firestore Photo Grid ──
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: Obx(() {
-                  final uid = UserController.instance.user.value.id;
-                  final tab = controller.selectedTab.value;
-
-                  if (tab == 0) {
-                    // ── Posts Tab: Real-time Firestore stream ──
-                    return StreamBuilder<List<UPostModel>>(
-                      stream: UPostRepository.instance.streamUserPosts(uid),
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
-                          return const Center(child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 40),
-                            child: CircularProgressIndicator(color: UColors.brightSun),
-                          ));
-                        }
-                        final allPosts = snapshot.data ?? [];
-                        final posts = controller.selectedPostFilter.value == 'All'
-                            ? allPosts
-                            : allPosts.where((p) => p.category == controller.selectedPostFilter.value).toList();
-                        if (posts.isEmpty) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 40),
-                            child: Center(child: Column(
-                              children: [
-                                const Icon(Iconsax.gallery, color: UColors.coolGray, size: 44),
-                                const SizedBox(height: 12),
-                                const Text('No posts yet', style: TextStyle(fontFamily: 'Manrope', color: UColors.softWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                                const SizedBox(height: 4),
-                                Text('Share your first moment!', style: TextStyle(fontFamily: 'Manrope', color: UColors.coolGray.withValues(alpha: 0.7), fontSize: 13)),
-                              ],
-                            )),
-                          );
-                        }
-                        return GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3, crossAxisSpacing: 8.0, mainAxisSpacing: 8.0, childAspectRatio: 1.0,
-                          ),
-                          itemCount: posts.length,
-                          itemBuilder: (context, index) {
-                            final post = posts[index];
-                            return ClipRRect(
-                              borderRadius: BorderRadius.circular(14.0),
-                              child: Stack(fit: StackFit.expand, children: [
-                                Image.network(post.imageUrl, fit: BoxFit.cover,
+                        // ── index 1: Saved Tab — Obx over controller.savedPosts RxList ──
+                        Obx(() {
+                          if (controller.isLoadingSaved.value) {
+                            return const Center(child: Padding(
+                              padding: EdgeInsets.symmetric(vertical: 40),
+                              child: CircularProgressIndicator(color: UColors.brightSun),
+                            ));
+                          }
+                          final saved = controller.savedPosts;
+                          if (saved.isEmpty) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 40),
+                              child: Center(child: Column(
+                                children: [
+                                  const Icon(Iconsax.save_2, color: UColors.coolGray, size: 44),
+                                  const SizedBox(height: 12),
+                                  const Text('No saved posts', style: TextStyle(fontFamily: 'Manrope', color: UColors.softWhite, fontSize: 15, fontWeight: FontWeight.w600)),
+                                  const SizedBox(height: 4),
+                                  Text('Posts you save will appear here.', style: TextStyle(fontFamily: 'Manrope', color: UColors.coolGray.withValues(alpha: 0.7), fontSize: 13)),
+                                ],
+                              )),
+                            );
+                          }
+                          return GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 3, crossAxisSpacing: 8.0, mainAxisSpacing: 8.0, childAspectRatio: 1.0,
+                            ),
+                            itemCount: saved.length,
+                            itemBuilder: (context, index) {
+                              final post = saved[index];
+                              return ClipRRect(
+                                borderRadius: BorderRadius.circular(14.0),
+                                child: Image.network(post.imageUrl, fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => Container(color: UColors.surface, child: const Icon(Iconsax.gallery, color: UColors.coolGray)),
                                 ),
-                                Positioned(bottom: 6, right: 6,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.65), borderRadius: BorderRadius.circular(8)),
-                                    child: Row(children: [
-                                      const Icon(Iconsax.heart5, size: 10, color: UColors.warmCoral),
-                                      const SizedBox(width: 3),
-                                      Text('${post.likesCount}', style: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, fontWeight: FontWeight.w600, color: UColors.softWhite)),
-                                    ]),
-                                  ),
-                                ),
-                              ]),
-                            );
-                          },
-                        );
-                      },
-                    );
-                  } else {
-                    // ── Saved Tab: Driven by controller.savedPosts RxList (fetched once in onInit)
-                    // Using Obx instead of FutureBuilder prevents re-fetch on every tab switch (flicker fix)
-                    return Obx(() {
-                      if (controller.isLoadingSaved.value) {
-                        return const Center(child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 40),
-                          child: CircularProgressIndicator(color: UColors.brightSun),
-                        ));
-                      }
-                      final saved = controller.savedPosts;
-                      if (saved.isEmpty) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 40),
-                          child: Center(child: Column(
-                            children: [
-                              const Icon(Iconsax.save_2, color: UColors.coolGray, size: 44),
-                              const SizedBox(height: 12),
-                              const Text('No saved posts', style: TextStyle(fontFamily: 'Manrope', color: UColors.softWhite, fontSize: 15, fontWeight: FontWeight.w600)),
-                              const SizedBox(height: 4),
-                              Text('Posts you save will appear here.', style: TextStyle(fontFamily: 'Manrope', color: UColors.coolGray.withValues(alpha: 0.7), fontSize: 13)),
-                            ],
-                          )),
-                        );
-                      }
-                      return GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3, crossAxisSpacing: 8.0, mainAxisSpacing: 8.0, childAspectRatio: 1.0,
-                        ),
-                        itemCount: saved.length,
-                        itemBuilder: (context, index) {
-                          final post = saved[index];
-                          return ClipRRect(
-                            borderRadius: BorderRadius.circular(14.0),
-                            child: Image.network(post.imageUrl, fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(color: UColors.surface, child: const Icon(Iconsax.gallery, color: UColors.coolGray)),
-                            ),
+                              );
+                            },
                           );
-                        },
-                      );
-                    });
-                  }
-                }),
-              ),
+                        }),
+                      ],
+                    );
+                  }),
+                );
+              }),
 
               const SizedBox(height: 32.0),
 

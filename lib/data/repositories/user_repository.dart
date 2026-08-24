@@ -221,6 +221,19 @@ class UUserRepository extends GetxController {
     }
   }
 
+  /// Fetch the current list of saved post IDs directly from Firestore.
+  /// Use this instead of UserController.user.value.savedPosts to avoid
+  /// stale in-memory state after a save action within the same session.
+  Future<List<String>> fetchSavedPostIds(String uid) async {
+    try {
+      final doc = await _db.collection('users').doc(uid).get();
+      if (!doc.exists || doc.data() == null) return [];
+      return List<String>.from(doc.data()!['savedPosts'] ?? []);
+    } catch (e) {
+      return [];
+    }
+  }
+
   /// Search users matching username query in Firestore
   Future<List<UUserModel>> searchUsersByUsername(String query) async {
     try {

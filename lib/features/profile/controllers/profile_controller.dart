@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
 import '../../../data/repositories/post_repository.dart';
-import '../../../features/auth/controllers/user_controller.dart';
+import '../../../data/repositories/user_repository.dart';
 import '../../../features/auth/screens/sign_in_screen.dart';
 import '../../../utils/local_storage/storage_utillity.dart';
 import '../../../utils/popups/snackbars.dart';
@@ -38,17 +38,25 @@ class ProfileController extends GetxController {
     }
   }
 
-  /// Fetch saved posts from Firestore once and cache in savedPosts RxList.
-  /// Call this again manually when a post is saved/unsaved to refresh.
+  /// Fetch saved posts from Firestore.
+  /// ── Issue B fix ──
+  /// Reads savedPost IDs from Firestore directly, NOT from UserController.user.value.savedPosts.
+  /// The in-memory copy is the state at login time and won't include posts saved during this session.
   Future<void> _fetchSavedPosts() async {
     try {
       isLoadingSaved.value = true;
-      final savedIds = UserController.instance.user.value.savedPosts;
-      if (savedIds.isEmpty) {
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid == null || uid.isEmpty) {
         savedPosts.clear();
         return;
       }
-      final posts = await UPostRepository.instance.fetchSavedPosts(savedIds);
+      // Live read from Firestore, not the cached in-memory model
+      final freshIds = await UUserRepository.instance.fetchSavedPostIds(uid);
+      if (freshIds.isEmpty) {
+        savedPosts.clear();
+        return;
+      }
+      final posts = await UPostRepository.instance.fetchSavedPosts(freshIds);
       savedPosts.assignAll(posts);
     } catch (_) {
       // Non-fatal — tab will show empty state
