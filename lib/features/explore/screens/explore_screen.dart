@@ -312,10 +312,125 @@ class UExploreScreen extends StatelessWidget {
                     );
                   }
 
-                  // Render Interest Categories & Staggered Grid
+                  // ── Default View: Suggested Users + Discover Grid ──
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // ── A. "Suggested for You" section ──
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Suggested for You',
+                              style: TextStyle(
+                                fontFamily: 'Manrope',
+                                fontSize: 18.0,
+                                fontWeight: FontWeight.w800,
+                                color: UColors.softWhite,
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: controller.fetchRecommended,
+                              child: const Text(
+                                'Refresh',
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 13.0,
+                                  fontWeight: FontWeight.w600,
+                                  color: UColors.brightSun,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 12.0),
+
+                      // Live recommended user tiles
+                      Obx(() {
+                        final currentUid = UserController.instance.user.value.id;
+                        final suggested = controller.recommendedUsers
+                            .where((u) => u.id != currentUid)
+                            .toList();
+
+                        if (controller.isSearching.value) {
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24.0),
+                            child: Center(child: CircularProgressIndicator(color: UColors.brightSun)),
+                          );
+                        }
+
+                        if (suggested.isEmpty) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+                            child: Container(
+                              padding: const EdgeInsets.all(20.0),
+                              decoration: BoxDecoration(
+                                color: UColors.surface,
+                                borderRadius: BorderRadius.circular(20.0),
+                                border: Border.all(color: UColors.softWhite.withValues(alpha: 0.06)),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Iconsax.people, color: UColors.coolGray, size: 28),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Text('No suggestions yet', style: TextStyle(fontFamily: 'Manrope', fontSize: 14, fontWeight: FontWeight.w600, color: UColors.softWhite)),
+                                        const SizedBox(height: 4),
+                                        Text('Add interests in your profile to discover creators', style: TextStyle(fontFamily: 'Manrope', fontSize: 12, color: UColors.coolGray.withValues(alpha: 0.8))),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+
+                        return ListView.separated(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                          itemCount: suggested.length > 5 ? 5 : suggested.length, // cap at 5 in default view
+                          separatorBuilder: (_, __) => const SizedBox(height: 12.0),
+                          itemBuilder: (context, index) {
+                            return _UserSearchResultTile(targetUser: suggested[index]);
+                          },
+                        );
+                      }),
+
+                      const SizedBox(height: 28.0),
+
+                      // ── B. "Discover" section divider ──
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                        child: Row(
+                          children: [
+                            Expanded(child: Divider(color: UColors.softWhite.withValues(alpha: 0.1), height: 1)),
+                            const SizedBox(width: 12),
+                            const Text(
+                              'Discover',
+                              style: TextStyle(
+                                fontFamily: 'Manrope',
+                                fontSize: 18.0,
+                                fontWeight: FontWeight.w800,
+                                color: UColors.softWhite,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(child: Divider(color: UColors.softWhite.withValues(alpha: 0.1), height: 1)),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 16.0),
+
                       // Full-Bleed Category Filter Chips Row
                       SizedBox(
                         height: 40.0,
