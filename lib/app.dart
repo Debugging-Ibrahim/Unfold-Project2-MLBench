@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'bindings/general_bindings.dart';
 import 'features/auth/screens/sign_in_screen.dart';
 import 'navigation_menu.dart';
+import 'common/widgets/offline_banner.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
 import 'utils/constants/colors.dart';
 import 'utils/local_storage/storage_utillity.dart';
@@ -26,6 +27,9 @@ class App extends StatelessWidget {
       theme: UAppTheme.darkTheme,
       darkTheme: UAppTheme.darkTheme,
       initialBinding: GeneralBindings(),
+      builder: (context, child) {
+        return UOfflineBanner(child: child ?? const SizedBox.shrink());
+      },
       home: const _AppLauncher(),
     );
   }

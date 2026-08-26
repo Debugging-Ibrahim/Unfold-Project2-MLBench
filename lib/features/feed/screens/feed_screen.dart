@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../common/widgets/shimmer_skeleton.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
 import '../../navigation/controllers/nav_controller.dart';
@@ -10,7 +11,7 @@ import '../widgets/post_card.dart';
 import '../widgets/story_avatar_row.dart';
 
 /// FeedScreen: Main social feed screen (Tab 1 of 4) matching reference mockups.
-class FeedScreen extends StatelessWidget {
+class FeedScreen extends StatefulWidget {
   const FeedScreen({super.key});
 
   static const List<UPostData> seededPosts = [
@@ -49,68 +50,38 @@ class FeedScreen extends StatelessWidget {
       commentsCount: '12.3k',
       initialIsSaved: true,
     ),
-    UPostData(
-      id: 'p4',
-      userName: 'Sarah Connor',
-      userHandle: '@sarah_c',
-      userAvatar: UImages.onBoardingOrbitAvatar4,
-      timeAgo: '1h ago',
-      postImage: UImages.feedArtem,
-      caption: 'Wandering through timeless architecture and vintage vibes 🏛️',
-      likesCount: '34.2k',
-      commentsCount: '2.8k',
-    ),
-    UPostData(
-      id: 'p5',
-      userName: 'Mira Davis',
-      userHandle: '@mira_davis',
-      userAvatar: UImages.onBoardingOrbitHub,
-      timeAgo: '3h ago',
-      postImage: UImages.feedBlazearth,
-      caption: 'Expressing motion and raw contrast through film photography 🎞️',
-      likesCount: '112.5k',
-      commentsCount: '15.9k',
-      initialIsLiked: true,
-    ),
-    UPostData(
-      id: 'p6',
-      userName: 'Leo Vance',
-      userHandle: '@leo_vance',
-      userAvatar: UImages.onBoardingOrbitAvatar1,
-      timeAgo: '5h ago',
-      postImage: UImages.feedEthangorosti,
-      caption: 'Serene mountain peaks above the cloud line ⛰️☁️',
-      likesCount: '59.3k',
-      commentsCount: '4.7k',
-    ),
-    UPostData(
-      id: 'p7',
-      userName: 'Elena Rostova',
-      userHandle: '@elena_r',
-      userAvatar: UImages.onBoardingOrbitAvatar2,
-      timeAgo: '8h ago',
-      postImage: UImages.feedLonny,
-      caption: 'Lost in aesthetic neon lights and midnight rain 🌌',
-      likesCount: '91.0k',
-      commentsCount: '8.5k',
-    ),
-    UPostData(
-      id: 'p8',
-      userName: 'Kaelen Vox',
-      userHandle: '@kaelen_v',
-      userAvatar: UImages.onBoardingOrbitAvatar3,
-      timeAgo: '12h ago',
-      postImage: UImages.feedReborn,
-      caption: 'Capturing pure emotion and raw story frames 🎬',
-      likesCount: '67.4k',
-      commentsCount: '6.1k',
-    ),
   ];
+
+  @override
+  State<FeedScreen> createState() => _FeedScreenState();
+}
+
+class _FeedScreenState extends State<FeedScreen> {
+  late final ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+    final navController = Get.find<NavController>();
+    _scrollController = navController.tabScrollControllers[0];
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent * 0.8) {
+      Get.find<FeedController>().fetchNextPage();
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(FeedController());
-    final navController = Get.find<NavController>();
 
     return Scaffold(
       backgroundColor: UColors.background, // Big Stone #141D38
@@ -120,7 +91,7 @@ class FeedScreen extends StatelessWidget {
           color: UColors.brightSun,
           backgroundColor: UColors.surface,
           child: SingleChildScrollView(
-            controller: navController.tabScrollControllers[0],
+            controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
             padding: const EdgeInsets.only(
               top: 12.0,
@@ -137,7 +108,7 @@ class FeedScreen extends StatelessWidget {
 
                 const SizedBox(height: 24.0),
 
-                // 2. Full-Bleed Story Avatar Row (Scrolls 100% full screen width edge-to-edge)
+                // 2. Full-Bleed Story Avatar Row
                 const StoryAvatarRow(),
 
                 const SizedBox(height: 16.0),
@@ -157,20 +128,35 @@ class FeedScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: Obx(() {
+                    if (controller.isLoading.value) {
+                      return const Column(
+                        children: [
+                          UPostCardSkeleton(),
+                          UPostCardSkeleton(),
+                        ],
+                      );
+                    }
+
                     if (!controller.hasFollows.value) {
                       return FeedEmptyState(
-                        onExplorePressed: () => navController.changeIndex(1),
+                        onExplorePressed: () => Get.find<NavController>().changeIndex(1),
                       );
                     }
 
                     return Column(
-                      children: controller.postsList.map((post) {
-                        return Padding(
-                          key: ValueKey(post.id),
-                          padding: const EdgeInsets.only(bottom: 20.0),
-                          child: UPostCard(post: post),
-                        );
-                      }).toList(),
+                      children: [
+                        ...controller.postsList.map((post) {
+                          return Padding(
+                            key: ValueKey(post.id),
+                            padding: const EdgeInsets.only(bottom: 20.0),
+                            child: UPostCard(post: post),
+                          );
+                        }),
+                        if (controller.isLoadingMore.value) ...[
+                          const SizedBox(height: 8),
+                          const UPostCardSkeleton(),
+                        ],
+                      ],
                     );
                   }),
                 ),

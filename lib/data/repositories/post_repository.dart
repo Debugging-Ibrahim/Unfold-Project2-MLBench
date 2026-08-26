@@ -349,4 +349,36 @@ class UPostRepository extends GetxController {
       return [];
     }
   }
+
+  /// Paginated fetch of posts using Firestore startAfterDocument cursor.
+  Future<({List<UPostModel> posts, DocumentSnapshot? lastDoc, bool hasMore})> fetchFollowingPostsPaginated({
+    required List<String> followingIds,
+    DocumentSnapshot? lastDocument,
+    int limit = 10,
+  }) async {
+    if (followingIds.isEmpty) {
+      return (posts: <UPostModel>[], lastDoc: null, hasMore: false);
+    }
+    try {
+      final chunk = followingIds.length > 30 ? followingIds.sublist(0, 30) : followingIds;
+      Query<Map<String, dynamic>> query = _db
+          .collection('posts')
+          .where('authorId', whereIn: chunk)
+          .orderBy('createdAt', descending: true)
+          .limit(limit);
+
+      if (lastDocument != null) {
+        query = query.startAfterDocument(lastDocument);
+      }
+
+      final snap = await query.get();
+      final posts = snap.docs.map((doc) => UPostModel.fromMap(doc.data(), doc.id)).toList();
+      final lastDoc = snap.docs.isNotEmpty ? snap.docs.last : null;
+      final hasMore = snap.docs.length == limit;
+
+      return (posts: posts, lastDoc: lastDoc, hasMore: hasMore);
+    } catch (_) {
+      return (posts: <UPostModel>[], lastDoc: null, hasMore: false);
+    }
+  }
 }

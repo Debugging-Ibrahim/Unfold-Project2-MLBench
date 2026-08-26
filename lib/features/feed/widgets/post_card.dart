@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../common/widgets/user_avatar.dart';
@@ -148,40 +149,48 @@ class UPostCard extends StatelessWidget {
             ),
           ),
 
-          // ── 2. Full-Width Post Image ──
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16.0),
-            child: AspectRatio(
-              aspectRatio: 1.0,
-              child: postData.postImage.startsWith('http://') || postData.postImage.startsWith('https://')
-                  ? Image.network(
-                      postData.postImage,
-                      fit: BoxFit.cover,
-                      gaplessPlayback: true,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: UColors.background,
-                        child: const Center(child: Icon(Iconsax.image, color: UColors.coolGray, size: 40)),
-                      ),
-                    )
-                  : postData.postImage.startsWith('assets/')
-                      ? Image.asset(
-                          postData.postImage,
-                          fit: BoxFit.cover,
-                          gaplessPlayback: true,
-                          errorBuilder: (_, __, ___) => Container(
-                            color: UColors.background,
-                            child: const Center(child: Icon(Iconsax.image, color: UColors.coolGray, size: 40)),
-                          ),
-                        )
-                      : Image.file(
-                          File(postData.postImage),
-                          fit: BoxFit.cover,
-                          gaplessPlayback: true,
-                          errorBuilder: (_, __, ___) => Container(
-                            color: UColors.background,
-                            child: const Center(child: Icon(Iconsax.image, color: UColors.coolGray, size: 40)),
-                          ),
+          // ── 2. Full-Width Post Image (Double Tap to Like) ──
+          GestureDetector(
+            onDoubleTap: () {
+              HapticFeedback.mediumImpact();
+              if (!ctrl.isLiked.value) {
+                ctrl.toggleLike();
+              }
+            },
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16.0),
+              child: AspectRatio(
+                aspectRatio: 1.0,
+                child: postData.postImage.startsWith('http://') || postData.postImage.startsWith('https://')
+                    ? Image.network(
+                        postData.postImage,
+                        fit: BoxFit.cover,
+                        gaplessPlayback: true,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: UColors.background,
+                          child: const Center(child: Icon(Iconsax.image, color: UColors.coolGray, size: 40)),
                         ),
+                      )
+                    : postData.postImage.startsWith('assets/')
+                        ? Image.asset(
+                            postData.postImage,
+                            fit: BoxFit.cover,
+                            gaplessPlayback: true,
+                            errorBuilder: (_, __, ___) => Container(
+                              color: UColors.background,
+                              child: const Center(child: Icon(Iconsax.image, color: UColors.coolGray, size: 40)),
+                            ),
+                          )
+                        : Image.file(
+                            File(postData.postImage),
+                            fit: BoxFit.cover,
+                            gaplessPlayback: true,
+                            errorBuilder: (_, __, ___) => Container(
+                              color: UColors.background,
+                              child: const Center(child: Icon(Iconsax.image, color: UColors.coolGray, size: 40)),
+                            ),
+                          ),
+              ),
             ),
           ),
 

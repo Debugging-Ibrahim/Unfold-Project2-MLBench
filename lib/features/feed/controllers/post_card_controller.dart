@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../data/repositories/post_repository.dart';
 import '../../../data/repositories/user_repository.dart';
@@ -31,6 +32,7 @@ class PostCardController extends GetxController {
 
   /// Toggles the like state and fires the Firestore write with optimistic revert on error.
   Future<void> toggleLike() async {
+    HapticFeedback.lightImpact();
     isLiked.value = !isLiked.value;
     likesCount.value += isLiked.value ? 1 : -1;
     if (likesCount.value < 0) likesCount.value = 0;
@@ -49,6 +51,7 @@ class PostCardController extends GetxController {
   /// Toggles the save state and fires the Firestore write, then refreshes
   /// ProfileController's saved-posts cache so the Saved tab is up-to-date.
   Future<void> toggleSave() async {
+    HapticFeedback.lightImpact();
     isSaved.value = !isSaved.value;
 
     final user = UserController.instance.user.value;

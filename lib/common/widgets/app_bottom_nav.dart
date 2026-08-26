@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../utils/constants/colors.dart';
 
@@ -97,7 +98,10 @@ class UAppBottomNav extends StatelessWidget {
                     final isSelected = index == selectedIndex;
 
                     return GestureDetector(
-                      onTap: () => onTabSelected(index),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        onTabSelected(index);
+                      },
                       behavior: HitTestBehavior.opaque,
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 250),

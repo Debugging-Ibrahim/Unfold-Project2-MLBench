@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
+import '../../../common/widgets/shimmer_skeleton.dart';
 import '../../../common/widgets/user_avatar.dart';
 import '../../../data/repositories/user_repository.dart';
 import '../../../utils/constants/colors.dart';
@@ -359,8 +361,14 @@ class UExploreScreen extends StatelessWidget {
 
                         if (controller.isSearching.value) {
                           return const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 24.0),
-                            child: Center(child: CircularProgressIndicator(color: UColors.brightSun)),
+                            padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+                            child: Column(
+                              children: [
+                                UShimmerEffect(width: double.infinity, height: 70, radius: 20),
+                                SizedBox(height: 12),
+                                UShimmerEffect(width: double.infinity, height: 70, radius: 20),
+                              ],
+                            ),
                           );
                         }
 
@@ -448,7 +456,10 @@ class UExploreScreen extends StatelessWidget {
                               child: Obx(() {
                                 final isSelected = controller.selectedCategory.value == cat;
                                 return GestureDetector(
-                                  onTap: () => controller.selectCategory(cat),
+                                  onTap: () {
+                                  HapticFeedback.selectionClick();
+                                  controller.selectCategory(cat);
+                                },
                                   child: AnimatedContainer(
                                     duration: const Duration(milliseconds: 200),
                                     padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 10.0),

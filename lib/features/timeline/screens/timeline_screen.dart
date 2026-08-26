@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../utils/constants/colors.dart';
@@ -6,12 +7,9 @@ import '../../../utils/constants/text_strings.dart';
 import '../../navigation/controllers/nav_controller.dart';
 import '../controllers/timeline_controller.dart';
 
-
 /// TimelineScreen: Vertical Memory Stream — live from Firestore via TimelineController
 class TimelineScreen extends StatelessWidget {
   const TimelineScreen({super.key});
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +21,7 @@ class TimelineScreen extends StatelessWidget {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
+            HapticFeedback.mediumImpact();
             await controller.fetchUserTimeline();
           },
           color: UColors.brightSun,

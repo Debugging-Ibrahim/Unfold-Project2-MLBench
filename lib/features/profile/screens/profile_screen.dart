@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
+import '../../../common/widgets/shimmer_skeleton.dart';
 import '../../../common/widgets/user_avatar.dart';
 import '../../../data/repositories/post_repository.dart';
 import '../../../utils/constants/colors.dart';
@@ -359,10 +360,10 @@ class ProfileScreen extends StatelessWidget {
                           stream: UPostRepository.instance.streamUserPosts(uid),
                           builder: (context, snapshot) {
                             if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-                              return const Center(child: Padding(
-                                padding: EdgeInsets.symmetric(vertical: 40),
-                                child: CircularProgressIndicator(color: UColors.brightSun),
-                              ));
+                              return const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 20),
+                                child: UGridSkeleton(),
+                              );
                             }
                             final allPosts = snapshot.data ?? [];
                             // Wrap only the filter-dependent content in Obx so selectedPostFilter
