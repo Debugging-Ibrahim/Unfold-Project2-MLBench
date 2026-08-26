@@ -137,7 +137,7 @@ class _FeedScreenState extends State<FeedScreen> {
                       );
                     }
 
-                    if (!controller.hasFollows.value) {
+                    if (!controller.hasFollows.value || controller.postsList.isEmpty) {
                       return FeedEmptyState(
                         onExplorePressed: () => Get.find<NavController>().changeIndex(1),
                       );

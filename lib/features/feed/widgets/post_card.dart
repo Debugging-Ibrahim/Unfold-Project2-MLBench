@@ -4,9 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../../common/widgets/user_avatar.dart';
+import '../../../data/repositories/user_repository.dart';
 import '../../../utils/constants/colors.dart';
 import '../../../utils/constants/image_strings.dart';
 import '../../../utils/popups/snackbars.dart';
+import '../../explore/controllers/public_profile_controller.dart';
 import '../../explore/screens/public_profile_screen.dart';
 import 'comment_modal_sheet.dart';
 import '../controllers/post_card_controller.dart';
@@ -370,6 +372,23 @@ class UPostCard extends StatelessWidget {
 
   /// Navigate to the post author's public profile screen.
   void _openPublicProfile(UPostData post) {
+    if (post.authorId.isEmpty) return;
+    if (!Get.isRegistered<PublicProfileController>(tag: post.authorId)) {
+      final initialUser = UUserModel(
+        id: post.authorId,
+        username: post.userHandle.replaceAll('@', ''),
+        firstName: post.userName,
+        lastName: '',
+        gender: '',
+        dob: '',
+        profilePicUrl: post.userAvatar,
+        createdAt: '',
+      );
+      Get.put(
+        PublicProfileController(userId: post.authorId, snapshot: initialUser),
+        tag: post.authorId,
+      );
+    }
     Get.to(
       () => UPublicProfileScreen(userId: post.authorId),
       transition: Transition.rightToLeft,
