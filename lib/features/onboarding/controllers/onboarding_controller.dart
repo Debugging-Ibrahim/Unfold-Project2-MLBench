@@ -22,12 +22,12 @@ class OnboardingController extends GetxController {
       );
     } else {
       // Completed onboarding -> proceed to Sign In screen
-      Get.offAll(() => const SignInScreen());
+      Get.offAll(() => const USignInScreen());
     }
   }
 
   void skipPage() {
-    Get.offAll(() => const SignInScreen());
+    Get.offAll(() => const USignInScreen());
   }
 
   @override
